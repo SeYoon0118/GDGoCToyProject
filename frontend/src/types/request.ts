@@ -24,4 +24,6 @@ export type DeliveryRequest = {
   estimatedFoodPrice: number; // 예상 음식값 (원)
   status: RequestStatus;
   isMine: boolean; // 내가 올린 요청인지 (수락 불가)
+  requesterNickname: string; // 요청자 닉네임 (S-11)
+  memo?: string; // 요청 메모 (없을 수 있음)
 };

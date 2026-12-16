@@ -1,15 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
-import { DeliveryRequest, MenuType } from '../../types/request';
+import { MENU_THUMB } from '../../constants/menuThumb';
+import { DeliveryRequest } from '../../types/request';
 import { formatClock, formatRemaining, formatWon } from '../../utils/format';
 
-// TODO: 피그마 Menu Thumb/* 이미지 4종으로 바꾸기
-const THUMB: Record<MenuType, string> = {
-  coffee: '☕',
-  meal: '🥪',
-  snack: '🍙',
-  etc: '📦',
-};
 
 type Props = {
   item: DeliveryRequest;
@@ -26,7 +20,7 @@ export default function RequestCard({ item, now, onPress }: Props) {
     >
       <View style={styles.top}>
         <View style={styles.thumb}>
-          <Text style={styles.thumbEmoji}>{THUMB[item.menuType]}</Text>
+          <Text style={styles.thumbEmoji}>{MENU_THUMB[item.menuType]}</Text>
         </View>
 
         <View style={styles.info}>
