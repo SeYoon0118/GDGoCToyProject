@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ConfirmModal from '../../components/common/ConfirmModal';
 import FloatingButton from '../../components/common/FloatingButton';
 import BuildingChips from '../../components/home/BuildingChips';
 import CampusHeader from '../../components/home/CampusHeader';
@@ -14,6 +15,7 @@ import { colors, fontSize, spacing } from '../../constants/theme';
 import { BUILDINGS, campusLabel } from '../../data/campus';
 import { useRequests } from '../../store/requestStore';
 import { Campus } from '../../types/request';
+import { hasUnpaidRequest } from '../../utils/tradeStatus';
 
 // HOME-05 정렬 옵션 (누를 때마다 다음 옵션으로 바뀜)
 const SORTS = ['희망 시간순', '마감 임박순', '보상 높은순'] as const;
@@ -30,6 +32,7 @@ export default function HomeScreen() {
   const [building, setBuilding] = useState('전체');
   const [sortKey, setSortKey] = useState<SortKey>('희망 시간순');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [unpaidOpen, setUnpaidOpen] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   // 1분마다 현재 시각 갱신 → "마감 12분 전"이 저절로 줄어듦
@@ -112,7 +115,26 @@ export default function HomeScreen() {
         }
       />
 
-      <FloatingButton label="요청하기" onPress={() => router.push('/request/new')} />
+      <FloatingButton
+        label="요청하기"
+        onPress={() =>
+          // 정책: 음식값 정산이 안 끝난 내 요청이 있으면 새 요청 불가
+          hasUnpaidRequest(allRequests) ? setUnpaidOpen(true) : router.push('/request/new')
+        }
+      />
+
+      <ConfirmModal
+        visible={unpaidOpen}
+        title="음식값 송금을 먼저 완료해 주세요"
+        message="정산이 끝나지 않은 거래가 있어요. 배달자가 입금을 확인하면 다시 요청할 수 있어요."
+        confirmLabel="내 거래 보기"
+        cancelLabel="닫기"
+        onConfirm={() => {
+          setUnpaidOpen(false);
+          router.push('/trades');
+        }}
+        onCancel={() => setUnpaidOpen(false)}
+      />
 
       <CampusSheet
         visible={sheetOpen}

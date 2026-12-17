@@ -10,6 +10,8 @@ import { Campus, DeliveryRequest, MenuType } from '../types/request';
 // TODO: 백엔드 연결 시 각 action 안을 API 호출로 바꾸고, 읽기는 API 응답으로 교체
 
 let requests: DeliveryRequest[] = [...MOCK_REQUESTS];
+// 내 포인트 (사용 가능 / 예약 중)
+let points = { ...MOCK_USER.points };
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((listener) => listener());
@@ -20,6 +22,7 @@ const subscribe = (listener: () => void) => {
   };
 };
 const getSnapshot = () => requests;
+const getPoints = () => points;
 
 // 전체 요청 목록
 export function useRequests() {
@@ -30,6 +33,11 @@ export function useRequests() {
 export function useRequest(id: string | undefined) {
   const all = useRequests();
   return all.find((r) => r.id === id);
+}
+
+// 내 포인트 { available: 쓸 수 있는 포인트, held: 예약 중 }
+export function usePoints() {
+  return useSyncExternalStore(subscribe, getPoints);
 }
 
 // 요청 하나의 일부 값만 바꾸기
@@ -65,6 +73,8 @@ export const requestActions = {
       requesterNickname: MOCK_USER.nickname,
     };
     requests = [item, ...requests];
+    // 보상 포인트 예약(홀드)
+    points = { available: points.available - input.reward, held: points.held + input.reward };
     emit();
     return id;
   },
@@ -86,6 +96,15 @@ export const requestActions = {
 
   // S-31b 요청자 '받았어요' → 전달 완료 + 배달자에게 포인트 지급
   receive(id: string) {
+    const r = requests.find((x) => x.id === id);
+    if (!r) return;
+    if (r.isMine) {
+      // 내 요청: 예약해 둔 포인트가 배달자에게 넘어감
+      points = { ...points, held: points.held - r.reward };
+    } else if (r.isMyDelivery) {
+      // 내 배달: 보상 포인트 받음
+      points = { ...points, available: points.available + r.reward };
+    }
     patch(id, { status: '전달 완료' });
   },
 
@@ -96,6 +115,11 @@ export const requestActions = {
 
   // 취소 (수락 전 요청자 취소, 동의된 취소 요청 등)
   cancel(id: string, reason: string) {
+    const r = requests.find((x) => x.id === id);
+    if (r?.isMine && (r.status === '요청됨' || r.status === '수락')) {
+      // 내 요청 취소: 예약해 둔 포인트 돌려받기
+      points = { available: points.available + r.reward, held: points.held - r.reward };
+    }
     patch(id, { status: '취소됨', cancelReason: reason });
   },
 

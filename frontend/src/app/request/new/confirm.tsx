@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import RequestStepLayout from '../../../components/request/RequestStepLayout';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
 import { MOCK_USER } from '../../../mocks/user';
-import { requestActions } from '../../../store/requestStore';
+import { requestActions, usePoints } from '../../../store/requestStore';
 import { useRequestDraft } from '../../../store/RequestDraftContext';
 import { formatDayClock, formatWon } from '../../../utils/format';
 import { calcDeadline } from '../../../utils/requestTime';
@@ -26,7 +26,7 @@ export default function RequestConfirmScreen() {
   const router = useRouter();
   const { draft } = useRequestDraft();
   const now = Date.now();
-  const available = MOCK_USER.points.available;
+  const { available } = usePoints();
 
   // 앞 단계를 다 거치고 왔다면 항상 값이 있음 (혹시 모를 경우 대비)
   if (!draft.menuType || !draft.building || !draft.arriveAt || draft.estimatedFoodPrice === null) {

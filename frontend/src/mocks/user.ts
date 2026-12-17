@@ -11,6 +11,6 @@ export const MOCK_USER: {
   campus: '수정',
   points: {
     available: 1200, // 쓸 수 있는 포인트
-    held: 0, // 예약(홀드) 중인 포인트
+    held: 800, // 예약(홀드) 중인 포인트 (목데이터의 내 요청 r4 300P + m1 500P)
   },
 };

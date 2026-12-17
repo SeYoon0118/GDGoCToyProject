@@ -6,7 +6,7 @@ import Chip from '../../../components/common/Chip';
 import TextField from '../../../components/common/TextField';
 import RequestStepLayout from '../../../components/request/RequestStepLayout';
 import { colors, fontSize, spacing } from '../../../constants/theme';
-import { MOCK_USER } from '../../../mocks/user';
+import { usePoints } from '../../../store/requestStore';
 import { useRequestDraft } from '../../../store/RequestDraftContext';
 
 // 정책: 보상 최소 300P, 100P 단위 / 예상 음식값 필수, 최대 20,000원
@@ -26,7 +26,7 @@ const withComma = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 export default function RequestRewardScreen() {
   const router = useRouter();
   const { draft, update } = useRequestDraft();
-  const available = MOCK_USER.points.available;
+  const { available } = usePoints();
 
   // 지금 값이 추천 칩 중 하나가 아니면 '직접 입력' 상태로 시작
   const [custom, setCustom] = useState(!REWARD_CHIPS.includes(draft.reward));

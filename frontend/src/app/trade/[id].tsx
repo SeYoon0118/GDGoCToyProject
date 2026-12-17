@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ScreenHeader from '../../components/common/ScreenHeader';
+import CompleteView from '../../components/trade/CompleteView';
 import CourierView from '../../components/trade/CourierView';
 import RequesterView from '../../components/trade/RequesterView';
 import { colors, fontSize } from '../../constants/theme';
@@ -13,6 +14,10 @@ export default function TradeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const request = useRequest(id);
 
+  // 전달 완료 → S-35 / S-35b 거래 완료 화면
+  if (request?.status === '전달 완료' && (request.isMine || request.isMyDelivery)) {
+    return <CompleteView request={request} role={request.isMine ? 'request' : 'delivery'} />;
+  }
   if (request?.isMine) return <RequesterView request={request} />;
   if (request?.isMyDelivery) return <CourierView request={request} />;
 
