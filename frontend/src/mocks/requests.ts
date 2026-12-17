@@ -69,7 +69,7 @@ export const MOCK_REQUESTS: DeliveryRequest[] = [
     estimatedFoodPrice: 3500,
     status: '요청됨',
     isMine: true, // '내 요청' 표시 확인용
-    requesterNickname: '나',
+    requesterNickname: '오는길에세윤',
   },
   {
     id: 'r5',
@@ -104,7 +104,7 @@ export const MOCK_REQUESTS: DeliveryRequest[] = [
     estimatedFoodPrice: 2000,
     status: '픽업 중',
     isMine: true, // 내 요청
-    requesterNickname: '나',
+    requesterNickname: '오는길에세윤',
     memo: '얼음 많이',
     courierNickname: '공강요정',
     courierAccount: '카카오뱅크 3333-12-3456789',
@@ -126,7 +126,7 @@ export const MOCK_REQUESTS: DeliveryRequest[] = [
     isMine: false,
     isMyDelivery: true, // 내 배달
     requesterNickname: '배고픈새내기',
-    courierNickname: '나',
+    courierNickname: '오는길에세윤',
   },
   {
     id: 'm0',
@@ -142,7 +142,7 @@ export const MOCK_REQUESTS: DeliveryRequest[] = [
     estimatedFoodPrice: 3500,
     status: '전달 완료',
     isMine: true,
-    requesterNickname: '나',
+    requesterNickname: '오는길에세윤',
     courierNickname: '도서관지박령',
     actualFoodPrice: 3500,
     foodSettled: true, // 지난 거래 (정산까지 끝)
@@ -163,7 +163,7 @@ export const MOCK_REQUESTS: DeliveryRequest[] = [
     isMine: false,
     isMyDelivery: true,
     requesterNickname: '카페인중독',
-    courierNickname: '나',
+    courierNickname: '오는길에세윤',
     cancelReason: '취소 요청에 요청자가 동의',
   },
 ];

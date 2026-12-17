@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { MOCK_POINT_LOGS, PointLog } from '../mocks/pointLogs';
 import { MOCK_REQUESTS } from '../mocks/requests';
 import { MOCK_USER } from '../mocks/user';
 import { Campus, DeliveryRequest, MenuType } from '../types/request';
@@ -12,6 +13,8 @@ import { Campus, DeliveryRequest, MenuType } from '../types/request';
 let requests: DeliveryRequest[] = [...MOCK_REQUESTS];
 // 내 포인트 (사용 가능 / 예약 중)
 let points = { ...MOCK_USER.points };
+// 포인트 내역 (최신순)
+let pointLogs: PointLog[] = [...MOCK_POINT_LOGS];
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((listener) => listener());
@@ -23,6 +26,7 @@ const subscribe = (listener: () => void) => {
 };
 const getSnapshot = () => requests;
 const getPoints = () => points;
+const getPointLogs = () => pointLogs;
 
 // 전체 요청 목록
 export function useRequests() {
@@ -38,6 +42,18 @@ export function useRequest(id: string | undefined) {
 // 내 포인트 { available: 쓸 수 있는 포인트, held: 예약 중 }
 export function usePoints() {
   return useSyncExternalStore(subscribe, getPoints);
+}
+
+// 포인트 내역 (최신순)
+export function usePointLogs() {
+  return useSyncExternalStore(subscribe, getPointLogs);
+}
+
+// 포인트 내역 한 줄 추가 (emit은 부르는 쪽에서)
+let logSeq = 0;
+function addLog(entry: Omit<PointLog, 'id' | 'at'>) {
+  logSeq += 1;
+  pointLogs = [{ id: `log-${Date.now()}-${logSeq}`, at: new Date().toISOString(), ...entry }, ...pointLogs];
 }
 
 // 요청 하나의 일부 값만 바꾸기
@@ -75,6 +91,7 @@ export const requestActions = {
     requests = [item, ...requests];
     // 보상 포인트 예약(홀드)
     points = { available: points.available - input.reward, held: points.held + input.reward };
+    addLog({ title: '요청 포인트 맡김', desc: input.menu, amount: -input.reward, counted: true });
     emit();
     return id;
   },
@@ -101,9 +118,21 @@ export const requestActions = {
     if (r.isMine) {
       // 내 요청: 예약해 둔 포인트가 배달자에게 넘어감
       points = { ...points, held: points.held - r.reward };
+      addLog({
+        title: '요청 보상 지급',
+        desc: `${r.menu} · ${r.courierNickname ?? '배달자'}`,
+        amount: -r.reward,
+        counted: false, // 맡길 때 이미 빠진 포인트라 잔액 변화 없음
+      });
     } else if (r.isMyDelivery) {
       // 내 배달: 보상 포인트 받음
       points = { ...points, available: points.available + r.reward };
+      addLog({
+        title: '배달 보상',
+        desc: `${r.menu} · ${r.building} ${r.place}`,
+        amount: r.reward,
+        counted: true,
+      });
     }
     patch(id, { status: '전달 완료' });
   },
@@ -119,6 +148,7 @@ export const requestActions = {
     if (r?.isMine && (r.status === '요청됨' || r.status === '수락')) {
       // 내 요청 취소: 예약해 둔 포인트 돌려받기
       points = { available: points.available + r.reward, held: points.held - r.reward };
+      addLog({ title: '맡긴 포인트 돌려받음', desc: r.menu, amount: r.reward, counted: true });
     }
     patch(id, { status: '취소됨', cancelReason: reason });
   },
