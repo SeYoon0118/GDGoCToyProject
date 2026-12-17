@@ -13,6 +13,7 @@ import PromoBanner from '../../components/home/PromoBanner';
 import RequestCard from '../../components/home/RequestCard';
 import { colors, fontSize, spacing } from '../../constants/theme';
 import { BUILDINGS, campusLabel } from '../../data/campus';
+import { useAuth } from '../../store/authStore';
 import { useRequests } from '../../store/requestStore';
 import { Campus } from '../../types/request';
 import { hasUnpaidRequest } from '../../utils/tradeStatus';
@@ -28,7 +29,8 @@ export default function HomeScreen() {
   const router = useRouter();
 
   // 화면 상태
-  const [campus, setCampus] = useState<Campus>('수정'); // TODO: 가입 때 고른 캠퍼스로 시작
+  const { user } = useAuth();
+  const [campus, setCampus] = useState<Campus>(user?.campus ?? '수정'); // 가입 때 고른 캠퍼스로 시작
   const [building, setBuilding] = useState('전체');
   const [sortKey, setSortKey] = useState<SortKey>('희망 시간순');
   const [sheetOpen, setSheetOpen] = useState(false);

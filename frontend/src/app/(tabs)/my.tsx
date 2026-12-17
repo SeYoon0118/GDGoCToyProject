@@ -6,7 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ConfirmModal from '../../components/common/ConfirmModal';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
+import TextButton from '../../components/common/TextButton';
 import { MOCK_USER } from '../../mocks/user';
+import { authActions, useAuth } from '../../store/authStore';
 import { usePoints, useRequests } from '../../store/requestStore';
 
 const withComma = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -27,6 +29,10 @@ export default function MyScreen() {
   const { available, held } = usePoints();
   const all = useRequests();
   const [soonOpen, setSoonOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const { user } = useAuth();
+  const nickname = user?.nickname ?? MOCK_USER.nickname;
+  const email = user?.email ?? MOCK_USER.email;
 
   // 완료된 거래 횟수
   const requestCount = all.filter((r) => r.isMine && r.status === '전달 완료').length;
@@ -50,8 +56,8 @@ export default function MyScreen() {
               <Ionicons name="person-outline" size={26} color={colors.primary} />
             </View>
             <View style={styles.profileText}>
-              <Text style={styles.nickname}>{MOCK_USER.nickname}</Text>
-              <Text style={styles.email}>{MOCK_USER.email}</Text>
+              <Text style={styles.nickname}>{nickname}</Text>
+              <Text style={styles.email}>{email}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Pressable>
@@ -92,7 +98,25 @@ export default function MyScreen() {
         <MenuRow label="지난 거래" onPress={() => go('/history')} />
         <MenuRow label="설정" onPress={soon} />
         <MenuRow label="공지 · 도움말" onPress={soon} />
+
+        {/* TODO: S-43 설정 화면이 생기면 그 안으로 옮기기 (지금은 테스트용) */}
+        <View style={styles.logout}>
+          <TextButton label="로그아웃" onPress={() => setLogoutOpen(true)} />
+        </View>
       </ScrollView>
+
+      <ConfirmModal
+        visible={logoutOpen}
+        title="로그아웃할까요?"
+        message="다시 로그인하면 이어서 쓸 수 있어요."
+        confirmLabel="로그아웃"
+        cancelLabel="닫기"
+        onConfirm={() => {
+          setLogoutOpen(false);
+          authActions.logout(); // 자동으로 로그인 화면으로 이동
+        }}
+        onCancel={() => setLogoutOpen(false)}
+      />
 
       <ConfirmModal
         visible={soonOpen}
@@ -224,6 +248,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: colors.bgGray,
+  },
+  logout: {
+    paddingVertical: spacing.xl,
   },
   menuText: {
     fontSize: fontSize.body + 1,
