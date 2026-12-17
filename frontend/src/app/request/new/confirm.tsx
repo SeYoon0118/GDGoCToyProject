@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import RequestStepLayout from '../../../components/request/RequestStepLayout';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
 import { MOCK_USER } from '../../../mocks/user';
+import { requestActions } from '../../../store/requestStore';
 import { useRequestDraft } from '../../../store/RequestDraftContext';
 import { formatDayClock, formatWon } from '../../../utils/format';
 import { calcDeadline } from '../../../utils/requestTime';
@@ -35,7 +36,20 @@ export default function RequestConfirmScreen() {
   const submit = () => {
     // TODO: 백엔드 연결 후 POST /requests 호출 (성공하면 보상 포인트가 예약(홀드)됨)
     //  - 실패 → "등록하지 못했어요. 다시 시도해 주세요" 토스트
-    router.replace('/request/new/done');
+    const id = requestActions.add({
+      campus: MOCK_USER.campus,
+      menuType: draft.menuType!,
+      menu: draft.menu.trim(),
+      store: draft.store.trim(),
+      building: draft.building!,
+      place: draft.placeDetail,
+      memo: draft.memo,
+      arriveAt: draft.arriveAt!,
+      deadlineAt: calcDeadline(draft.arriveAt!),
+      reward: draft.reward,
+      estimatedFoodPrice: draft.estimatedFoodPrice!,
+    });
+    router.replace({ pathname: '/request/new/done', params: { id } });
   };
 
   return (

@@ -1,20 +1,27 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import ScreenHeader from '../../components/common/ScreenHeader';
-import { colors } from '../../constants/theme';
+import CourierView from '../../components/trade/CourierView';
+import RequesterView from '../../components/trade/RequesterView';
+import { colors, fontSize } from '../../constants/theme';
+import { useRequest } from '../../store/requestStore';
 
-// S-32 진행 상세 · 배달자 픽업 전 (임시 화면) — 수락 후 이동 확인용
+// 진행 상세: 내가 요청자면 S-31 계열, 배달자면 S-32 계열 화면을 보여 줘요.
 export default function TradeScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const request = useRequest(id);
 
+  if (request?.isMine) return <RequesterView request={request} />;
+  if (request?.isMyDelivery) return <CourierView request={request} />;
+
+  // 없는 거래이거나, 내가 참여하지 않은 거래
   return (
     <SafeAreaView style={styles.safe}>
-      {/* 수락 후에는 요청 상세로 돌아가지 않고 홈으로 */}
-      <ScreenHeader title="진행 상세" onBack={() => router.replace('/')} />
+      <ScreenHeader title="진행 상황" />
       <View style={styles.center}>
-        <Text>S-32 픽업 전 (id: {id})</Text>
+        <Text style={styles.text}>거래를 찾을 수 없어요</Text>
       </View>
     </SafeAreaView>
   );
@@ -23,4 +30,5 @@ export default function TradeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  text: { fontSize: fontSize.body, color: colors.textMuted },
 });

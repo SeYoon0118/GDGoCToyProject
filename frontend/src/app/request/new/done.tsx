@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ import { calcDeadline } from '../../../utils/requestTime';
 // S-23 요청 완료
 export default function RequestDoneScreen() {
   const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>(); // 방금 등록한 요청 id
   const { draft } = useRequestDraft();
   const deadline = draft.arriveAt ? formatClock(calcDeadline(draft.arriveAt)) : null;
 
@@ -29,8 +30,11 @@ export default function RequestDoneScreen() {
       </View>
 
       <View style={styles.bottom}>
-        {/* TODO: S-31a 수락 대기 화면이 생기면 그 요청의 진행 상세로 이동 */}
-        <PrimaryButton label="진행 상황 보기" onPress={() => router.replace('/trades')} />
+        {/* S-31a 수락 대기 화면으로 */}
+        <PrimaryButton
+          label="진행 상황 보기"
+          onPress={() => router.replace({ pathname: '/trade/[id]', params: { id } })}
+        />
         <Pressable onPress={() => router.replace('/')} style={styles.homeButton} hitSlop={8}>
           <Text style={styles.homeText}>홈으로</Text>
         </Pressable>

@@ -10,14 +10,14 @@ import InfoRow from '../../components/request/InfoRow';
 import StatusBadge from '../../components/request/StatusBadge';
 import { MENU_THUMB } from '../../constants/menuThumb';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
-import { getRequestById } from '../../mocks/requests';
+import { requestActions, useRequest } from '../../store/requestStore';
 import { formatDayClock, formatDuration, formatWon } from '../../utils/format';
 
 // S-11 요청 상세 (HOME-03) + S-12 수락 확인 팝업 (MATCH-01)
 export default function RequestDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const request = getRequestById(id);
+  const request = useRequest(id);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -57,6 +57,7 @@ export default function RequestDetailScreen() {
     //  - 성공 → 아래처럼 이동
     //  - 이미 다른 사람이 수락함 → E-04 "이미 수락된 요청이에요" 토스트 후 홈으로
     // TODO: 처음 배달을 수락하는 사람이면 계좌 입력 화면 먼저 (디자인 나오면 추가)
+    requestActions.accept(request.id);
     router.replace({ pathname: '/trade/[id]', params: { id: request.id } });
   };
 

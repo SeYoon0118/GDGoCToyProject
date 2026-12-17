@@ -8,6 +8,7 @@ type Props = {
   message: string;
   confirmLabel: string;
   cancelLabel?: string;
+  hideCancel?: boolean; // 안내만 하는 팝업이면 '확인' 버튼 하나만
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -19,6 +20,7 @@ export default function ConfirmModal({
   message,
   confirmLabel,
   cancelLabel = '취소',
+  hideCancel = false,
   onConfirm,
   onCancel,
 }: Props) {
@@ -29,7 +31,9 @@ export default function ConfirmModal({
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
           <View style={styles.buttons}>
-            <PrimaryButton label={cancelLabel} variant="gray" onPress={onCancel} style={styles.button} />
+            {!hideCancel && (
+              <PrimaryButton label={cancelLabel} variant="gray" onPress={onCancel} style={styles.button} />
+            )}
             <PrimaryButton label={confirmLabel} onPress={onConfirm} style={styles.button} />
           </View>
         </Pressable>

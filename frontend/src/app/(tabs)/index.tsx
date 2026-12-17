@@ -12,7 +12,7 @@ import PromoBanner from '../../components/home/PromoBanner';
 import RequestCard from '../../components/home/RequestCard';
 import { colors, fontSize, spacing } from '../../constants/theme';
 import { BUILDINGS, campusLabel } from '../../data/campus';
-import { MOCK_REQUESTS } from '../../mocks/requests';
+import { useRequests } from '../../store/requestStore';
 import { Campus } from '../../types/request';
 
 // HOME-05 정렬 옵션 (누를 때마다 다음 옵션으로 바뀜)
@@ -38,11 +38,12 @@ export default function HomeScreen() {
     return () => clearInterval(timer);
   }, []);
 
-  // 선택한 캠퍼스의 '요청됨' 요청만
-  // TODO: 백엔드 연결 후 MOCK_REQUESTS 대신 API 응답 사용
+  // 선택한 캠퍼스의 '요청됨' 요청만 (수락·취소되면 자동으로 빠짐)
+  // TODO: 백엔드 연결 후 API 응답 사용
+  const allRequests = useRequests();
   const campusRequests = useMemo(
-    () => MOCK_REQUESTS.filter((r) => r.campus === campus && r.status === '요청됨'),
-    [campus],
+    () => allRequests.filter((r) => r.campus === campus && r.status === '요청됨'),
+    [allRequests, campus],
   );
 
   // 건물 필터 + 정렬

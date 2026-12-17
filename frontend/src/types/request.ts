@@ -26,4 +26,13 @@ export type DeliveryRequest = {
   isMine: boolean; // 내가 올린 요청인지 (수락 불가)
   requesterNickname: string; // 요청자 닉네임 (S-11)
   memo?: string; // 요청 메모 (없을 수 있음)
+
+  // ── 수락 이후 거래 정보 ──
+  courierNickname?: string; // 배달자 닉네임
+  courierAccount?: string; // 배달자 계좌 (요청자에게 거래 중에만 표시)
+  isMyDelivery?: boolean; // 내가 배달자인 거래인지
+  actualFoodPrice?: number; // 배달자가 픽업할 때 입력한 실제 음식값
+  arrivedAt?: string; // '도착했어요' 누른 시각 (상태가 아니라 알림)
+  foodSettled?: boolean; // 음식값 정산 완료 (배달자가 '입금 받았어요' 누름)
+  cancelReason?: string;
 };
