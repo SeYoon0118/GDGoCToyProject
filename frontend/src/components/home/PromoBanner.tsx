@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { IMAGES } from '../../constants/images';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 
 type Props = {
@@ -16,8 +17,7 @@ export default function PromoBanner({ campusLabel, count }: Props) {
           지금 {campusLabel} 요청 {count}개
         </Text>
       </View>
-      {/* TODO: 피그마 Illust/* 코인 일러스트로 바꾸기 (assets/images 에 넣고 <Image> 사용) */}
-      <Text style={styles.illust}>🪙</Text>
+      <Image source={IMAGES.coin} style={styles.illust} resizeMode="contain" />
     </View>
   );
 }
@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
     color: colors.textSub,
   },
   illust: {
-    fontSize: 48,
+    width: 76,
+    height: 76,
   },
 });

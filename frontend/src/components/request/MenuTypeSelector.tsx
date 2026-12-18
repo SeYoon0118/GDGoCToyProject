@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MENU_THUMB } from '../../constants/menuThumb';
+import MenuThumb from '../common/MenuThumb';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 import { MenuType } from '../../types/request';
 
@@ -29,7 +29,7 @@ export default function MenuTypeSelector({ selected, onSelect }: Props) {
             style={[styles.card, active && styles.cardActive]}
           >
             <View style={[styles.iconBox, active && styles.iconBoxActive]}>
-              <Text style={styles.emoji}>{MENU_THUMB[opt.value]}</Text>
+              <MenuThumb type={opt.value} size={34} />
             </View>
             <Text style={[styles.label, active && styles.labelActive]}>{opt.label}</Text>
           </Pressable>

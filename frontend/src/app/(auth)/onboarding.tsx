@@ -2,6 +2,8 @@ import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   FlatList,
+  Image,
+  ImageSourcePropType,
   NativeScrollEvent,
   NativeSyntheticEvent,
   StyleSheet,
@@ -13,19 +15,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import PrimaryButton from '../../components/common/PrimaryButton';
 import TextButton from '../../components/common/TextButton';
+import { IMAGES } from '../../constants/images';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 import { authActions } from '../../store/authStore';
 
 // 온보딩 3장 (1장은 디자인 문구, 2·3장은 임시 문구 → 유나님 확인 필요)
-// TODO: 피그마 일러스트로 바꾸기
-const SLIDES = [
+// 3장 일러스트는 아직 없어서 이모지 (TODO: 받으면 image 로 교체)
+const SLIDES: { image?: ImageSourcePropType; emoji?: string; title: string; desc: string }[] = [
   {
-    emoji: '🛍️',
+    image: IMAGES.door,
     title: '오는 길에 부탁하고,\n가는 길에 도와주세요',
     desc: '연강이라 못 사러 가는 커피,\n공강인 학우가 강의실 앞까지 가져다 줘요.\n도와준 사람은 포인트를 받아요.',
   },
   {
-    emoji: '🪙',
+    image: IMAGES.coin,
     title: '가는 길에 들러 주고\n포인트를 모아요',
     desc: '내 동선에 맞는 요청을 골라 수락하세요.\n모은 포인트로 나도 부탁할 수 있어요.',
   },
@@ -76,7 +79,15 @@ export default function OnboardingScreen() {
         renderItem={({ item }) => (
           <View style={[styles.slide, { width }]}>
             <View style={styles.illust}>
-              <Text style={styles.illustEmoji}>{item.emoji}</Text>
+              {item.image ? (
+                <Image
+                  source={item.image}
+                  style={item.image === IMAGES.door ? styles.illustFull : styles.illustImage}
+                  resizeMode={item.image === IMAGES.door ? 'cover' : 'contain'}
+                />
+              ) : (
+                <Text style={styles.illustEmoji}>{item.emoji}</Text>
+              )}
             </View>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.desc}>{item.desc}</Text>
@@ -118,7 +129,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden', // 이미지를 둥근 모서리에 맞춰 자르기
     marginBottom: spacing.md,
+  },
+  illustFull: {
+    width: '100%',
+    height: '100%',
+  },
+  illustImage: {
+    width: '62%',
+    height: '62%',
   },
   illustEmoji: {
     fontSize: 96,

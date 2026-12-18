@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import PrimaryButton from '../../../components/common/PrimaryButton';
+import { IMAGES } from '../../../constants/images';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
 import { useRequestDraft } from '../../../store/RequestDraftContext';
 import { formatClock } from '../../../utils/format';
@@ -18,10 +19,7 @@ export default function RequestDoneScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.center}>
-        {/* TODO: 피그마 Illust/* 완료 일러스트로 바꾸기 (assets/images 에 넣고 <Image> 사용) */}
-        <View style={styles.illust}>
-          <Text style={styles.illustEmoji}>🛍️</Text>
-        </View>
+        <Image source={IMAGES.door} style={styles.illust} />
         <Text style={styles.title}>요청을 올렸어요</Text>
         <Text style={styles.sub}>
           수락되면 바로 알려드릴게요.
@@ -56,16 +54,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
   },
   illust: {
-    width: 200,
-    height: 200,
+    width: 220,
+    height: 220,
     borderRadius: radius.xl,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: spacing.md,
-  },
-  illustEmoji: {
-    fontSize: 80,
   },
   title: {
     fontSize: 26,

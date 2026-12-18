@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MENU_THUMB } from '../../constants/menuThumb';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 import { DeliveryRequest } from '../../types/request';
 import { formatClock, formatDayClock } from '../../utils/format';
+import MenuThumb from '../common/MenuThumb';
 import StatusBadge from '../request/StatusBadge';
 
 type Props = {
@@ -43,7 +43,7 @@ export default function TradeCard({ request: r, role, now, onPress }: Props) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.thumb}>
-        <Text style={styles.emoji}>{MENU_THUMB[r.menuType]}</Text>
+        <MenuThumb type={r.menuType} size={36} />
       </View>
 
       <View style={styles.info}>

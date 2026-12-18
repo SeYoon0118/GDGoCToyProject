@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
-import { MENU_THUMB } from '../../constants/menuThumb';
 import { DeliveryRequest } from '../../types/request';
+import MenuThumb from '../common/MenuThumb';
 import { formatClock, formatRemaining, formatWon } from '../../utils/format';
 
 
@@ -20,7 +20,7 @@ export default function RequestCard({ item, now, onPress }: Props) {
     >
       <View style={styles.top}>
         <View style={styles.thumb}>
-          <Text style={styles.thumbEmoji}>{MENU_THUMB[item.menuType]}</Text>
+          <MenuThumb type={item.menuType} size={44} />
         </View>
 
         <View style={styles.info}>

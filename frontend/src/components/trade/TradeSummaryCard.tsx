@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { MENU_THUMB } from '../../constants/menuThumb';
+import MenuThumb from '../common/MenuThumb';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 import { MenuType } from '../../types/request';
 import { formatWon } from '../../utils/format';
@@ -28,7 +28,7 @@ export default function TradeSummaryCard({
     <View style={styles.card}>
       <View style={styles.top}>
         <View style={styles.thumb}>
-          <Text style={styles.emoji}>{MENU_THUMB[menuType]}</Text>
+          <MenuThumb type={menuType} size={36} />
         </View>
         <View style={styles.titleBox}>
           <Text style={styles.title} numberOfLines={2}>

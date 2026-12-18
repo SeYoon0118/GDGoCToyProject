@@ -1,9 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { ReactNode, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { IMAGES } from '../../constants/images';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 import { requestActions, usePoints } from '../../store/requestStore';
 import { DeliveryRequest } from '../../types/request';
@@ -54,10 +55,11 @@ export default function CompleteView({ request: r, role }: Props) {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* TODO: 피그마 Illust/* 일러스트로 바꾸기 */}
-        <View style={[styles.illust, !isCourier && styles.illustSoft]}>
-          <Text style={styles.illustEmoji}>{isCourier ? '🪙' : '🛍️'}</Text>
-        </View>
+        <Image
+          source={isCourier ? IMAGES.coin : IMAGES.door}
+          style={[styles.illust, !isCourier && styles.illustRounded]}
+          resizeMode="contain"
+        />
 
         <Text style={styles.title}>{isCourier ? `${r.reward}P를 받았어요!` : '잘 받았어요!'}</Text>
         <Text style={styles.sub}>
@@ -140,18 +142,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   illust: {
-    width: 180,
-    height: 180,
-    borderRadius: radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 190,
+    height: 190,
     marginBottom: spacing.sm,
   },
-  illustSoft: {
-    backgroundColor: colors.primarySoft,
-  },
-  illustEmoji: {
-    fontSize: 80,
+  illustRounded: {
+    borderRadius: radius.xl,
   },
   title: {
     fontSize: 26,

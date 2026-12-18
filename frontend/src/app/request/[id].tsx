@@ -8,7 +8,7 @@ import PrimaryButton from '../../components/common/PrimaryButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import InfoRow from '../../components/request/InfoRow';
 import StatusBadge from '../../components/request/StatusBadge';
-import { MENU_THUMB } from '../../constants/menuThumb';
+import MenuThumb from '../../components/common/MenuThumb';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 import { requestActions, useRequest } from '../../store/requestStore';
 import { formatDayClock, formatDuration, formatWon } from '../../utils/format';
@@ -79,7 +79,7 @@ export default function RequestDetailScreen() {
         {/* 메뉴 + 요청자 */}
         <View style={styles.titleRow}>
           <View style={styles.thumb}>
-            <Text style={styles.thumbEmoji}>{MENU_THUMB[request.menuType]}</Text>
+            <MenuThumb type={request.menuType} size={42} />
           </View>
           <View style={styles.titleText}>
             <Text style={styles.menu}>{request.menu}</Text>
