@@ -8,9 +8,8 @@ import { colors, fontSize, radius, spacing } from '../../../constants/theme';
 import { CAMPUS_OPTIONS } from '../../../data/campus';
 import { authActions } from '../../../store/authStore';
 import { Campus } from '../../../types/request';
+import { isValidNickname, isValidPassword, NICKNAME_RULE } from '../../../utils/validation';
 
-// 영문 + 숫자 섞어서 8자 이상
-const isValidPassword = (pw: string) => pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw);
 
 // S-07 회원가입 · 비밀번호·닉네임·캠퍼스 (AUTH-03, AUTH-06)
 export default function SignupProfileScreen() {
@@ -25,8 +24,8 @@ export default function SignupProfileScreen() {
 
   const nick = nickname.trim();
   // TODO: API - 닉네임 중복 확인
-  const nickError = nick !== '' && (nick.length < 2 || nick.length > 10) ? '닉네임은 2~10자로 정해 주세요' : null;
-  const nickOk = nick.length >= 2 && !nickError;
+  const nickError = nick !== '' && !isValidNickname(nick) ? `닉네임은 ${NICKNAME_RULE}만 쓸 수 있어요` : null;
+  const nickOk = isValidNickname(nick);
 
   const canSubmit = isValidPassword(password) && confirm === password && nickOk;
 
@@ -67,7 +66,7 @@ export default function SignupProfileScreen() {
         value={nickname}
         onChangeText={setNickname}
         maxLength={10}
-        helper={nickOk ? '사용할 수 있는 닉네임이에요' : '2~10자'}
+        helper={nickOk ? '사용할 수 있는 닉네임이에요' : NICKNAME_RULE}
         error={nickError}
       />
 

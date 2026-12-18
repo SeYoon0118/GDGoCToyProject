@@ -70,7 +70,14 @@ export default function CourierView({ request: r }: { request: DeliveryRequest }
   // ── 테스트 버튼 (상대방 = 요청자 행동) ──
   const devActions = arrived
     ? [{ label: '요청자가 받았어요', onPress: () => requestActions.receive(r.id) }]
-    : [];
+    : r.status === '수락'
+      ? r.cancelRequestedBy === 'me'
+        ? [
+            { label: '상대가 취소 동의', onPress: () => requestActions.simulateCancelAnswer(r.id, true) },
+            { label: '상대가 거절', onPress: () => requestActions.simulateCancelAnswer(r.id, false) },
+          ]
+        : [{ label: '상대가 취소 요청', onPress: () => requestActions.simulateCancelRequest(r.id) }]
+      : [];
 
   // ── 하단 버튼 ──
   let bottom = null;
@@ -82,7 +89,11 @@ export default function CourierView({ request: r }: { request: DeliveryRequest }
           disabled={!canPickup}
           onPress={() => priceInput !== null && requestActions.pickup(r.id, priceInput)} // TODO: API
         />
-        <TextButton label="취소 요청하기" onPress={() => setModal('cancelRequest')} />
+        {r.cancelRequestedBy === 'me' ? (
+          <Text style={styles.waiting}>취소 요청을 보냈어요. {requester} 님이 동의하면 취소돼요.</Text>
+        ) : (
+          <TextButton label="취소 요청하기" onPress={() => setModal('cancelRequest')} />
+        )}
       </>
     );
   } else if (r.status === '픽업 중' && !arrived) {
@@ -143,14 +154,13 @@ export default function CourierView({ request: r }: { request: DeliveryRequest }
       <ConfirmModal
         visible={modal === 'cancelRequest'}
         title="취소를 요청할까요?"
-        message={`${requester} 님이 동의하면 취소돼요.`}
+        message={'상대가 동의하면 거래가 취소돼요.\n이미 음식을 샀다면 음식값은\n서로 이야기해 주세요.'}
         confirmLabel="취소 요청"
         cancelLabel="닫기"
         onConfirm={() => {
           setModal(null);
-          // TODO: API - 취소 요청 → 요청자가 S-33b에서 동의하면 취소
-          //       지금은 테스트를 위해 바로 취소 처리
-          requestActions.cancel(r.id, '취소 요청에 요청자가 동의');
+          // TODO: API 19 - POST /cancellation
+          requestActions.requestCancel(r.id);
         }}
         onCancel={() => setModal(null)}
       />
@@ -160,16 +170,37 @@ export default function CourierView({ request: r }: { request: DeliveryRequest }
         visible={modal === 'noCancel'}
         title="지금은 취소할 수 없어요"
         message={'음식을 산 뒤에는 취소할 수 없어요.\n문제가 있다면 신고해 주세요.'}
-        confirmLabel="확인"
-        hideCancel
-        onConfirm={() => setModal(null)} // TODO: S-34 신고 화면 생기면 '신고하기' 버튼 추가
+        confirmLabel="신고하기"
+        cancelLabel="닫기"
+        onConfirm={() => {
+          setModal(null);
+          router.push({ pathname: '/report/[id]', params: { id: r.id } });
+        }}
         onCancel={() => setModal(null)}
+      />
+
+      {/* S-33b 상대(요청자)가 취소를 요청함 → 꼭 답해야 하는 팝업 */}
+      <ConfirmModal
+        visible={r.status === '수락' && r.cancelRequestedBy === 'other'}
+        title={`${requester} 님이\n취소를 요청했어요`}
+        message={'동의하면 거래가 취소되고\n보상은 지급되지 않아요.\n이미 음식을 샀다면 음식값은\n서로 이야기해 주세요.'}
+        confirmLabel="동의"
+        cancelLabel="거절"
+        dismissable={false}
+        onConfirm={() => requestActions.answerCancel(r.id, true)} // TODO: API 20 agree=true
+        onCancel={() => requestActions.answerCancel(r.id, false)} // TODO: API 20 agree=false
       />
     </TradeLayout>
   );
 }
 
 const styles = StyleSheet.create({
+  waiting: {
+    textAlign: 'center',
+    fontSize: fontSize.sub,
+    color: colors.primary,
+    paddingVertical: 12,
+  },
   info: {
     fontSize: fontSize.sub + 1,
     color: colors.textSub,

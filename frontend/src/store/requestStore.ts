@@ -153,7 +153,33 @@ export const requestActions = {
     patch(id, { status: '취소됨', cancelReason: reason });
   },
 
+  // S-33 수락 후·픽업 전 취소 요청 보내기 (상대가 동의해야 취소)
+  requestCancel(id: string) {
+    patch(id, { cancelRequestedBy: 'me' });
+  },
+
+  // S-33b 상대가 보낸 취소 요청에 응답
+  answerCancel(id: string, agree: boolean) {
+    if (agree) {
+      requestActions.cancel(id, '취소 요청에 동의');
+      patch(id, { cancelRequestedBy: undefined });
+    } else {
+      patch(id, { cancelRequestedBy: undefined }); // 거절 → 거래 계속
+    }
+  },
+
   // ── 테스트용: 백엔드 없이 상대방 행동 흉내 내기 ──
+  // 상대가 취소를 요청한 것처럼
+  simulateCancelRequest(id: string) {
+    patch(id, { cancelRequestedBy: 'other' });
+  },
+
+  // 내가 보낸 취소 요청에 상대가 동의/거절한 것처럼
+  simulateCancelAnswer(id: string, agree: boolean) {
+    if (agree) requestActions.cancel(id, '취소 요청에 상대가 동의');
+    patch(id, { cancelRequestedBy: undefined });
+  },
+
   // 다른 학우가 내 요청을 수락한 것처럼
   simulateAccept(id: string) {
     patch(id, {

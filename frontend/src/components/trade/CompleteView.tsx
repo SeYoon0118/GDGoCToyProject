@@ -109,6 +109,14 @@ export default function CompleteView({ request: r, role }: Props) {
           )}
         </View>
 
+        {/* 문제가 있을 때 신고 (음식값 미송금·음식 누락 등) */}
+        <Pressable
+          onPress={() => router.push({ pathname: '/report/[id]', params: { id: r.id } })}
+          hitSlop={8}
+        >
+          <Text style={styles.reportLink}>문제가 있었나요? 신고하기</Text>
+        </Pressable>
+
         {/* 테스트용: 배달자가 입금 확인한 것처럼 */}
         {!isCourier && !r.foodSettled && (
           <DevSimulator
@@ -196,6 +204,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.caption,
     color: colors.primary,
     fontWeight: '700',
+  },
+  reportLink: {
+    fontSize: fontSize.sub,
+    color: colors.textMuted,
+    textDecorationLine: 'underline',
+    marginTop: spacing.xs,
   },
   bottom: {
     paddingHorizontal: spacing.xl,
