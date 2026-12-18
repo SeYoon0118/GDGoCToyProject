@@ -1,3 +1,4 @@
-﻿.env
+.env
 __pycache__/
 ai/eval/result_*.json
+.DS_Store
