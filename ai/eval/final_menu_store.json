@@ -1,0 +1,175 @@
+[
+  {
+    "id": "f01",
+    "text": "11시 반까지 프라임관 1층으로 메가 뜨바라 하나랑 아아 하나",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "따뜻한 바닐라 라떼",
+          "qty": 1,
+          "options": []
+        },
+        {
+          "name": "아이스 아메리카노",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "메가커피"
+    }
+  },
+  {
+    "id": "f02",
+    "text": "스타벅스 카페라떼 벤티 사이즈로 두 잔 학생회관 앞으로",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "카페라떼",
+          "qty": 2,
+          "options": [
+            "벤티"
+          ]
+        }
+      ],
+      "store": "스타벅스"
+    }
+  },
+  {
+    "id": "f03",
+    "text": "세븐일레븐에서 삼각김밥 세 개랑 우유 하나 사다 주세요",
+    "expected": {
+      "category": "편의점·간식",
+      "items": [
+        {
+          "name": "삼각김밥",
+          "qty": 3,
+          "options": []
+        },
+        {
+          "name": "우유",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "세븐일레븐"
+    }
+  },
+  {
+    "id": "f04",
+    "text": "이디야 녹차라떼 핫으로 하나 시럽 빼고요",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "따뜻한 녹차라떼",
+          "qty": 1,
+          "options": [
+            "시럽 X"
+          ]
+        }
+      ],
+      "store": "이디야커피"
+    }
+  },
+  {
+    "id": "f05",
+    "text": "맘스터치 싸이버거 세트 하나 수정관 2층으로",
+    "expected": {
+      "category": "식사",
+      "items": [
+        {
+          "name": "싸이버거 세트",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "맘스터치"
+    }
+  },
+  {
+    "id": "f06",
+    "text": "씨유에서 포카칩 어니언맛 두 봉지랑 제로콜라 한 캔",
+    "expected": {
+      "category": "편의점·간식",
+      "items": [
+        {
+          "name": "포카칩 어니언맛",
+          "qty": 2,
+          "options": []
+        },
+        {
+          "name": "제로콜라",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "CU"
+    }
+  },
+  {
+    "id": "f07",
+    "text": "컴포즈 아아 연하게 얼음 많이 한 잔이요",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스 아메리카노",
+          "qty": 1,
+          "options": [
+            "연하게",
+            "얼음 많이"
+          ]
+        }
+      ],
+      "store": "컴포즈커피"
+    }
+  },
+  {
+    "id": "f08",
+    "text": "다음 수업 전에 성신관으로 마실 거 하나만 부탁해요",
+    "expected": {
+      "category": null,
+      "items": [],
+      "store": null
+    }
+  },
+  {
+    "id": "f09",
+    "text": "다이소에서 우산 하나 사다 줄 수 있나요",
+    "expected": {
+      "category": "기타",
+      "items": [
+        {
+          "name": "우산",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "다이소"
+    }
+  },
+  {
+    "id": "f10",
+    "text": "빽 아샷추 두 잔이랑 뜨아 세 잔, 음악관 앞으로 12시까지",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스티",
+          "qty": 2,
+          "options": [
+            "샷추가"
+          ]
+        },
+        {
+          "name": "따뜻한 아메리카노",
+          "qty": 3,
+          "options": []
+        }
+      ],
+      "store": "빽다방"
+    }
+  }
+]
