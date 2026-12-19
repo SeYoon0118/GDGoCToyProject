@@ -51,6 +51,23 @@ def _int(v):
         return None
 
 
+# 끝에 붙은 조사 떼기 ("301 앞으로" → "301 앞"). LLM이 가끔 조사를 남겨서 코드로 한 번 더 정리한다.
+_ROOM_PARTICLES = ("으로", "에서", "까지", "에", "로")
+_ENDS_WITH_RO = ("통로", "출입로", "진입로", "산책로", "도로")  # 원래 '로'로 끝나는 말은 건드리지 않음
+
+
+def clean_room(room):
+    if room is None:
+        return None
+    r = " ".join(str(room).split())
+    for p in _ROOM_PARTICLES:
+        if r.endswith(p):
+            if len(r) > len(p) and not (p == "로" and r.endswith(_ENDS_WITH_RO)):
+                r = r[: -len(p)].rstrip()
+            break
+    return r or None
+
+
 # ---------- 7. 건물 매칭 ----------
 def match_building(building_raw, campus):
     """원문 건물 표현 → 캠퍼스 건물 목록의 정식 이름. 못 맞추면 None."""
@@ -137,7 +154,7 @@ def resolve_place_time(llm_out, campus, now=None):
 
     # 장소
     building_raw = llm_out.get("building_raw") or None
-    room = llm_out.get("room") or None
+    room = clean_room(llm_out.get("room") or None)
     building = match_building(building_raw, campus)
     if building is None:
         missing.append("place")

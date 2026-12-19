@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "오는길에 AI - 요청글 자동 정리 (POST /ai/parse-request)",
+  "description": "프론트·백엔드와의 API 계약. LLM이 직접 뱉는 형식은 parse_request.py 의 LLM_SCHEMA를 보고, 이 응답은 서버 코드가 후처리해서 만든다.",
+  "$defs": {
+    "Request": {
+      "type": "object",
+      "description": "프론트 → 서버",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "사용자가 쓴 자유 문장"
+        },
+        "now": {
+          "type": "string",
+          "format": "date-time",
+          "description": "선택. 테스트에서 기준 시각을 고정할 때만 보낸다. 실제 서비스에서는 서버가 KST 현재 시각을 직접 쓴다 (사용자 폰 시계를 믿지 않음)"
+        },
+        "campus": {
+          "type": "string",
+          "enum": [
+            "수정",
+            "운정그린"
+          ],
+          "description": "현재 선택된 캠퍼스. 이 캠퍼스 건물 목록만 매칭"
+        }
+      },
+      "required": [
+        "text",
+        "campus"
+      ],
+      "additionalProperties": false
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "줄임말을 푼 메뉴명 (아아 → 아이스 아메리카노)"
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "수량. 언급 없으면 1"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "샷추가, 시럽 X, 15cm 등. 없으면 빈 배열 []"
+        }
+      },
+      "required": [
+        "name",
+        "qty",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "Place": {
+      "type": "object",
+      "properties": {
+        "building": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "캠퍼스 건물 목록에 있는 정식 이름. 못 맞추면 null"
+        },
+        "building_raw": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "사용자가 쓴 건물 표현 원문 (공관, 학관 등). 매칭에 실패해도 남겨서 프론트가 안내 문구에 쓴다. 건물 언급이 없으면 null"
+        },
+        "room": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "강의실·위치 자유 텍스트. '앞', '안', '라운지' 같은 표현도 원문 그대로 남긴다 (301 앞). 없으면 null"
+        }
+      },
+      "required": [
+        "building",
+        "building_raw",
+        "room"
+      ],
+      "additionalProperties": false
+    },
+    "Response": {
+      "type": "object",
+      "description": "서버 → 프론트",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "fallback"
+          ],
+          "description": "ok: AI 정리 성공. fallback: LLM 호출이 재시도 후에도 실패해서 빈 결과를 돌려줌 → 프론트는 '자동 입력에 실패했어요, 직접 입력해 주세요' 표시"
+        },
+        "category": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "커피·음료",
+            "식사",
+            "편의점·간식",
+            "기타",
+            null
+          ],
+          "description": "메뉴 유형. 분류하지 않았거나(P2 미구현) 메뉴가 없으면 null → 프론트에서 사용자가 고름. 분류했는데 애매하면 기타"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "description": "메뉴가 없으면 빈 배열 + missing에 menu"
+        },
+        "store": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "구매처 정식 이름 (메가 → 메가커피). 없으면 null + missing에 store"
+        },
+        "place": {
+          "$ref": "#/$defs/Place"
+        },
+        "arrival_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "희망 도착 시각 (KST, +09:00 포함 ISO 8601). 없거나 이미 지났으면 null + missing에 time"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "menu",
+              "store",
+              "place",
+              "time"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "비어 있어서 사용자가 직접 입력해야 하는 항목. place는 building이 null일 때만 넣는다 (건물은 있고 room만 없으면 missing 아님)"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "place_unmatched",
+              "time_past",
+              "time_too_soon"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "사용자에게 따로 안내할 상황. place_unmatched: 건물 표현은 있지만 목록에 없음 (building_raw로 안내). time_past: 시간 표현은 있지만 이미 지남. time_too_soon: 도착 시각까지 남은 시간이 15분 이하라 수락 마감(희망 도착 시간 15분 전)이 이미 지남 (arrival_time은 그대로 둠)"
+        }
+      },
+      "required": [
+        "status",
+        "category",
+        "items",
+        "store",
+        "place",
+        "arrival_time",
+        "missing",
+        "warnings"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "설명": "모든 항목이 채워진 경우",
+      "request": {
+        "text": "9시까지 수정관 301 앞으로 메가 아아 두 잔",
+        "now": "2026-12-16T08:30:00+09:00",
+        "campus": "수정"
+      },
+      "response": {
+        "status": "ok",
+        "category": "커피·음료",
+        "items": [
+          {
+            "name": "아이스 아메리카노",
+            "qty": 2,
+            "options": []
+          }
+        ],
+        "store": "메가커피",
+        "place": {
+          "building": "수정관",
+          "building_raw": "수정관",
+          "room": "301 앞"
+        },
+        "arrival_time": "2026-12-16T09:00:00+09:00",
+        "missing": [],
+        "warnings": []
+      }
+    },
+    {
+      "설명": "메뉴만 있고 나머지가 빈 경우",
+      "request": {
+        "text": "아아 샷추가 두 잔이요",
+        "now": "2026-12-16T10:00:00+09:00",
+        "campus": "수정"
+      },
+      "response": {
+        "status": "ok",
+        "category": "커피·음료",
+        "items": [
+          {
+            "name": "아이스 아메리카노",
+            "qty": 2,
+            "options": [
+              "샷추가"
+            ]
+          }
+        ],
+        "store": null,
+        "place": {
+          "building": null,
+          "building_raw": null,
+          "room": null
+        },
+        "arrival_time": null,
+        "missing": [
+          "store",
+          "place",
+          "time"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "설명": "건물 매칭 실패 + 이미 지난 시간",
+      "request": {
+        "text": "공관 앞으로 오전 8시까지 편의점 삼각김밥 2개랑 바나나우유",
+        "now": "2026-12-16T08:40:00+09:00",
+        "campus": "수정"
+      },
+      "response": {
+        "status": "ok",
+        "category": "편의점·간식",
+        "items": [
+          {
+            "name": "삼각김밥",
+            "qty": 2,
+            "options": []
+          },
+          {
+            "name": "바나나우유",
+            "qty": 1,
+            "options": []
+          }
+        ],
+        "store": "편의점",
+        "place": {
+          "building": null,
+          "building_raw": "공관",
+          "room": "앞"
+        },
+        "arrival_time": null,
+        "missing": [
+          "place",
+          "time"
+        ],
+        "warnings": [
+          "place_unmatched",
+          "time_past"
+        ]
+      }
+    },
+    {
+      "설명": "LLM 호출 실패 (재시도 후에도 실패)",
+      "request": {
+        "text": "9시까지 수정관 301 앞으로 메가 아아 두 잔",
+        "campus": "수정"
+      },
+      "response": {
+        "status": "fallback",
+        "category": null,
+        "items": [],
+        "store": null,
+        "place": {
+          "building": null,
+          "building_raw": null,
+          "room": null
+        },
+        "arrival_time": null,
+        "missing": [
+          "menu",
+          "store",
+          "place",
+          "time"
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+[
+  {
+    "id": "m01",
+    "text": "10시 반까지 조형2관 앞으로 메가 뜨아 두 잔",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "따뜻한 아메리카노",
+          "qty": 2,
+          "options": []
+        }
+      ],
+      "store": "메가커피"
+    }
+  },
+  {
+    "id": "m02",
+    "text": "컴포즈 아샷추 시럽 없이 두 잔이요",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스티",
+          "qty": 2,
+          "options": [
+            "샷추가",
+            "시럽 X"
+          ]
+        }
+      ],
+      "store": "컴포즈커피"
+    }
+  },
+  {
+    "id": "m03",
+    "text": "30분 안에 학관 2층으로 스벅 뜨아 하나랑 라떼 하나",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "따뜻한 아메리카노",
+          "qty": 1,
+          "options": []
+        },
+        {
+          "name": "라떼",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "스타벅스"
+    }
+  },
+  {
+    "id": "m04",
+    "text": "성신관 앞으로 편의점 컵떡볶이 하나랑 삼다수 두 병",
+    "expected": {
+      "category": "편의점·간식",
+      "items": [
+        {
+          "name": "컵떡볶이",
+          "qty": 1,
+          "options": []
+        },
+        {
+          "name": "삼다수",
+          "qty": 2,
+          "options": []
+        }
+      ],
+      "store": "편의점"
+    }
+  },
+  {
+    "id": "m05",
+    "text": "점심때 난향관으로 김밥 한 줄",
+    "expected": {
+      "category": "식사",
+      "items": [
+        {
+          "name": "김밥",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": null
+    }
+  },
+  {
+    "id": "m06",
+    "text": "빽다방 아바라 연하게 두 잔 프라임관 405호로",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스 바닐라 라떼",
+          "qty": 2,
+          "options": [
+            "연하게"
+          ]
+        }
+      ],
+      "store": "빽다방"
+    }
+  },
+  {
+    "id": "m07",
+    "text": "써브웨이 이탈리안 비엠티 30cm 하나 과학관 앞까지",
+    "expected": {
+      "category": "식사",
+      "items": [
+        {
+          "name": "이탈리안 비엠티",
+          "qty": 1,
+          "options": [
+            "30cm"
+          ]
+        }
+      ],
+      "store": "써브웨이"
+    }
+  },
+  {
+    "id": "m08",
+    "text": "아아랑 바닐라라떼 하나씩 이디야에서",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스 아메리카노",
+          "qty": 1,
+          "options": []
+        },
+        {
+          "name": "바닐라라떼",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "이디야커피"
+    }
+  },
+  {
+    "id": "m09",
+    "text": "CU에서 컵라면 세 개랑 콜라 두 캔",
+    "expected": {
+      "category": "편의점·간식",
+      "items": [
+        {
+          "name": "컵라면",
+          "qty": 3,
+          "options": []
+        },
+        {
+          "name": "콜라",
+          "qty": 2,
+          "options": []
+        }
+      ],
+      "store": "CU"
+    }
+  },
+  {
+    "id": "m10",
+    "text": "뭐든 먹을 거 좀 부탁해요",
+    "expected": {
+      "category": null,
+      "items": [],
+      "store": null
+    }
+  },
+  {
+    "id": "m11",
+    "text": "투썸 딸기라떼 아이스로 하나 음악관 1층",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스 딸기라떼",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "투썸플레이스"
+    }
+  },
+  {
+    "id": "m12",
+    "text": "메가커피 성신여대점 메가리카노 한 잔",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "메가리카노",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "메가커피"
+    }
+  },
+  {
+    "id": "m13",
+    "text": "GS25 가서 바나나킥 하나 사다줄 사람",
+    "expected": {
+      "category": "편의점·간식",
+      "items": [
+        {
+          "name": "바나나킥",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "GS25"
+    }
+  },
+  {
+    "id": "m14",
+    "text": "아아 샷추가 얼음 적게 세 잔이요",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스 아메리카노",
+          "qty": 3,
+          "options": [
+            "샷추가",
+            "얼음 적게"
+          ]
+        }
+      ],
+      "store": null
+    }
+  },
+  {
+    "id": "m15",
+    "text": "학식 돈까스 하나 포장해서 수정관으로",
+    "expected": {
+      "category": "식사",
+      "items": [
+        {
+          "name": "돈까스",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "학식"
+    }
+  },
+  {
+    "id": "m16",
+    "text": "스벅 자허블 톨 사이즈로 하나",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "자몽 허니 블랙 티",
+          "qty": 1,
+          "options": [
+            "톨"
+          ]
+        }
+      ],
+      "store": "스타벅스"
+    }
+  },
+  {
+    "id": "m17",
+    "text": "편의점에서 핫식스 두 개랑 초코파이 하나",
+    "expected": {
+      "category": "편의점·간식",
+      "items": [
+        {
+          "name": "핫식스",
+          "qty": 2,
+          "options": []
+        },
+        {
+          "name": "초코파이",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "편의점"
+    }
+  },
+  {
+    "id": "m18",
+    "text": "문구점에서 A4 용지 한 묶음이랑 볼펜 두 자루",
+    "expected": {
+      "category": "기타",
+      "items": [
+        {
+          "name": "A4 용지",
+          "qty": 1,
+          "options": []
+        },
+        {
+          "name": "볼펜",
+          "qty": 2,
+          "options": []
+        }
+      ],
+      "store": "문구점"
+    }
+  },
+  {
+    "id": "m19",
+    "text": "11시까지 성신관 로비로 빽 아아 라지 하나",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스 아메리카노",
+          "qty": 1,
+          "options": [
+            "라지"
+          ]
+        }
+      ],
+      "store": "빽다방"
+    }
+  },
+  {
+    "id": "m20",
+    "text": "컴포즈 아이스티 샷추가 2잔이랑 뜨아 1잔요",
+    "expected": {
+      "category": "커피·음료",
+      "items": [
+        {
+          "name": "아이스티",
+          "qty": 2,
+          "options": [
+            "샷추가"
+          ]
+        },
+        {
+          "name": "따뜻한 아메리카노",
+          "qty": 1,
+          "options": []
+        }
+      ],
+      "store": "컴포즈커피"
+    }
+  }
+]
