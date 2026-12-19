@@ -9,83 +9,36 @@
 
 준비:
   ai/.env 에 GEMINI_API_KEY=... 한 줄
+  모델은 서버와 같음 (gemini_client.MODEL, 기본 gemini-3.5-flash-lite / 환경 변수 GEMINI_MODEL)
   외부 패키지 필요 없음 (파이썬 기본 모듈만 사용)
 """
 
 import json
 import sys
 import time
-import urllib.error
-import urllib.request
 from datetime import datetime
 from pathlib import Path
 
 AI_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(AI_DIR))
+from gemini_client import MODEL, GeminiError, call_gemini  # noqa: E402  서버와 같은 호출 방식·모델
+from parse_request import LLM_SCHEMA  # noqa: E402  서버와 같은 LLM 출력 형식
 from place_time import resolve_place_time  # noqa: E402
 
-MODEL = "gemini-3.6-flash"
-URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-
-LLM_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "building_raw": {"type": ["string", "null"]},
-        "room": {"type": ["string", "null"]},
-        "time_expr": {
-            "type": "object",
-            "properties": {
-                "type": {"type": ["string", "null"], "enum": ["absolute", "relative", None]},
-                "hour": {"type": ["integer", "null"]},
-                "minute": {"type": ["integer", "null"]},
-                "ampm": {"type": ["string", "null"], "enum": ["am", "pm", None]},
-                "offset_min": {"type": ["integer", "null"]},
-            },
-            "required": ["type", "hour", "minute", "ampm", "offset_min"],
-        },
-    },
-    "required": ["building_raw", "room", "time_expr"],
-}
+RETRIES = 3
 
 
-def load_key():
-    for line in (AI_DIR / ".env").read_text(encoding="utf-8").splitlines():
-        if line.strip().startswith("GEMINI_API_KEY="):
-            return line.split("=", 1)[1].strip()
-    raise SystemExit("ai/.env 에 GEMINI_API_KEY 가 없어요")
-
-
-def call_gemini(key, rules, text, retries=3):
-    body = {
-        "systemInstruction": {"parts": [{"text": rules}]},
-        "contents": [{"parts": [{"text": f"입력: {text}\n출력:"}]}],
-        "generationConfig": {
-            "temperature": 0,
-            "responseMimeType": "application/json",
-            "responseJsonSchema": LLM_SCHEMA,
-        },
-    }
-    data = json.dumps(body, ensure_ascii=False).encode("utf-8")
-    for attempt in range(retries):
-        req = urllib.request.Request(
-            URL, data=data, method="POST",
-            headers={"Content-Type": "application/json; charset=utf-8", "x-goog-api-key": key},
-        )
+def ask(rules, text):
+    """서버와 같은 call_gemini. 429·503·시간 초과는 잠깐 쉬고 다시 시도."""
+    last = None
+    for attempt in range(RETRIES):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                res = json.loads(r.read().decode("utf-8"))
-            return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
-        except urllib.error.HTTPError as e:
-            msg = e.read().decode("utf-8", "replace")[:300]
-            if e.code in (429, 500, 503) and attempt < retries - 1:
+            return call_gemini(rules, text, LLM_SCHEMA, timeout=30)
+        except GeminiError as e:
+            last = str(e)
+            if attempt < RETRIES - 1:
                 time.sleep(3 * (attempt + 1))
-                continue
-            return {"_error": f"HTTP {e.code}: {msg}"}
-        except Exception as e:  # 연결 끊김, JSON 깨짐 등
-            if attempt < retries - 1:
-                time.sleep(3 * (attempt + 1))
-                continue
-            return {"_error": f"{type(e).__name__}: {e}"}
+    return {"_error": last}
 
 
 def norm(v):
@@ -96,7 +49,6 @@ def main():
     cases_path = Path(sys.argv[1]) if len(sys.argv) > 1 else AI_DIR / "eval" / "dev_place_time.json"
     cases = json.loads(cases_path.read_text(encoding="utf-8"))
     rules = (AI_DIR / "prompts" / "place_time.md").read_text(encoding="utf-8")
-    key = load_key()
 
     fields = ["building", "room", "arrival_time"]
     correct = {f: 0 for f in fields}
@@ -105,7 +57,7 @@ def main():
     rows = []
 
     for c in cases:
-        llm = call_gemini(key, rules, c["text"])
+        llm = ask(rules, c["text"])
         if "_error" in llm:
             errors += 1
         now = datetime.fromisoformat(c["now"])
@@ -128,7 +80,7 @@ def main():
         time.sleep(1)  # 무료 한도 아끼기
 
     n = len(cases)
-    print("\n=== 정답률 ===")
+    print(f"\n=== 정답률 (모델 {MODEL}) ===")
     for f in fields:
         print(f"{f:13s} {correct[f]}/{n} ({correct[f] / n:.0%})")
     print(f"{'세 항목 모두':13s} {all_ok}/{n} ({all_ok / n:.0%})")

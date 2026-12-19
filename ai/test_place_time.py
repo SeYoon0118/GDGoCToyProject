@@ -32,6 +32,8 @@ cases = [
      {"building":"수정관","arrival_time":None,"missing":["time"],"warnings":[]}),
   ("LLM 출력 없음", None, "수정", T(8,0),
      {"building":None,"arrival_time":None,"missing":["place","time"],"warnings":[]}),
+  ("room 끝 조사 '으로'", {"building_raw":"수정관","room":"301 앞으로","time_expr":None}, "수정", T(8,0),
+     {"building":"수정관","arrival_time":None,"missing":["time"],"warnings":[]}),
 ]
 ok = 0
 for name, llm, campus, now, exp in cases:
@@ -41,3 +43,12 @@ for name, llm, campus, now, exp in cases:
     ok += good
     print(("OK  " if good else "FAIL"), name, "" if good else f"\n   got={got}\n   exp={exp}")
 print(f"{ok}/{len(cases)}")
+
+from place_time import clean_room
+room_cases = [("301 앞으로","301 앞"),("1층 라운지로","1층 라운지"),("로비에서","로비"),("앞까지","앞"),
+              ("204호에","204호"),("로비","로비"),("통로","통로"),("통로로","통로"),("앞","앞"),("으로","으로"),(None,None)]
+rok = 0
+for raw, exp in room_cases:
+    got = clean_room(raw); good = got == exp; rok += good
+    print(("OK  " if good else "FAIL"), "clean_room", repr(raw), "->", repr(got), "" if good else f"(정답 {exp!r})")
+print(f"clean_room {rok}/{len(room_cases)}")
