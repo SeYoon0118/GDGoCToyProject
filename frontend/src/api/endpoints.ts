@@ -29,15 +29,21 @@ export const api = {
   sendEmailCode: (email: string) =>
     request<null>('POST', '/api/auth/email/send', { body: { email }, auth: false }),
 
-  /** 2. 이메일 인증번호 확인 */
+  /** 2. 이메일 인증번호 확인 (성공하면 회원가입에 쓸 verificationToken) */
   verifyEmailCode: (email: string, verificationCode: string) =>
-    request<{ verified: boolean }>('POST', '/api/auth/email/verify', {
+    request<{ verified: boolean; verificationToken: string }>('POST', '/api/auth/email/verify', {
       body: { email, verificationCode },
       auth: false,
     }),
 
   /** 3. 회원가입 (성공하면 토큰까지 받아요) */
-  signup: (body: { email: string; password: string; nickname: string; defaultCampus: Campus }) =>
+  signup: (body: {
+    email: string;
+    password: string;
+    nickname: string;
+    defaultCampus: Campus;
+    verificationToken: string;
+  }) =>
     request<SignupResponse>('POST', '/api/auth/signup', { body, auth: false }),
 
   /** 4. 로그인 */
@@ -52,7 +58,7 @@ export const api = {
   changeNickname: (nickname: string) =>
     request<{ nickname: string }>('PATCH', '/api/users/me/nickname', { body: { nickname } }),
 
-  /** 7. 캠퍼스 변경 (TODO: 요청 필드명 Campus / defaultCampus 확정되면 맞추기) */
+  /** 7. 캠퍼스 변경 (요청 필드: defaultCampus 확정) */
   changeCampus: (campus: Campus) =>
     request<{ campus: Campus }>('PATCH', '/api/users/me/campus', { body: { defaultCampus: campus } }),
 

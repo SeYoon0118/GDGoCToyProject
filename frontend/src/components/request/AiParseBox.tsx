@@ -48,7 +48,9 @@ export default function AiParseBox({ campus }: { campus: Campus }) {
 
     const { patch, filled } = toDraftPatch(parsed);
     if (!parsed.ok || filled.length === 0) {
-      setResult({ kind: 'fail', text: '문장을 정리하지 못했어요. 아래 칸에 직접 입력해 주세요.' });
+      // 원인은 개발 중에만 작게 보여 줘요 (__DEV__: Expo Go로 실행할 때 true)
+      const why = __DEV__ && parsed.reason ? `\n(원인: ${parsed.reason})` : '';
+      setResult({ kind: 'fail', text: `자동 입력에 실패했어요. 직접 입력해 주세요.${why}` });
       return;
     }
     update({ ...patch, aiFilled: filled });
@@ -62,11 +64,19 @@ export default function AiParseBox({ campus }: { campus: Campus }) {
           .filter((name) => !filledNames.has(name)),
       ),
     ];
-    setResult(
-      missing.length
-        ? { kind: 'partial', text: `채운 칸을 확인해 주세요. ${missing.join('·')}은(는) 직접 골라 주세요.` }
-        : { kind: 'ok', text: '보라색 칸을 확인해 주세요. 장소·시간은 다음 단계에 채워 뒀어요.' },
-    );
+    // AI 경고 안내 (민영님 안내: place_unmatched / time_past / time_too_soon)
+    const notes: string[] = [];
+    if (parsed.warnings.includes('place_unmatched') || (parsed.buildingRaw && !filled.includes('building'))) {
+      if (parsed.buildingRaw) notes.push(`'${parsed.buildingRaw}'을(를) 건물 목록에서 찾지 못했어요. 장소를 직접 골라 주세요.`);
+    }
+    if (parsed.warnings.includes('time_past')) notes.push('이미 지난 시간이에요. 도착 시간을 다시 골라 주세요.');
+    if (parsed.warnings.includes('time_too_soon'))
+      notes.push('너무 가까운 시간이라 등록할 수 없어요. 20분 뒤 이후로 골라 주세요.');
+
+    const head = missing.length
+      ? `채운 칸을 확인해 주세요. ${missing.join('·')}은(는) 직접 입력해 주세요.`
+      : '보라색 칸을 확인해 주세요. 장소·시간은 다음 단계에 채워 뒀어요.';
+    setResult({ kind: missing.length || notes.length ? 'partial' : 'ok', text: [head, ...notes].join('\n') });
   };
 
   return (

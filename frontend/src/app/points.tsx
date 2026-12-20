@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { requestApi } from '../api/requests';
 import ConfirmModal from '../components/common/ConfirmModal';
 import ScreenHeader from '../components/common/ScreenHeader';
 import { colors, fontSize, radius, spacing } from '../constants/theme';
@@ -26,6 +28,11 @@ const amountText = (log: PointLog) => {
 export default function PointsScreen() {
   const { available, held } = usePoints();
   const logs = usePointLogs();
+  useFocusEffect(
+    useCallback(() => {
+      requestApi.loadPointHistory().catch(() => {});
+    }, []),
+  );
   const [chargeOpen, setChargeOpen] = useState(false);
 
   // 날짜별로 묶기 (logs는 이미 최신순)

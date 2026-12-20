@@ -78,6 +78,7 @@ export type RequestDto = {
   courierNickname?: string | null;
   courierAccountNumber?: string | null; // 요청자에게, 거래 중에만
   cancellationRequestedBy?: Role | null;
+  counterpartNickname?: string | null; // 내 거래 목록: 상대 닉네임
 };
 
 export type CreateRequestBody = {

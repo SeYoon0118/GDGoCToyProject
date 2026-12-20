@@ -1,6 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { errorMessage } from '../../api/auth';
+import { requestApi } from '../../api/requests';
 
 import TextField from '../../components/common/TextField';
 import RequestStepLayout from '../../components/request/RequestStepLayout';
@@ -22,14 +25,24 @@ export default function ReportScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [reason, setReason] = useState<Reason | null>(null);
   const [detail, setDetail] = useState('');
+  const [sending, setSending] = useState(false);
 
   // 명세: 기타는 자세한 내용 필수
   const needDetail = reason === 'OTHER';
-  const canSubmit = !!reason && (!needDetail || detail.trim() !== '');
+  const canSubmit = !!reason && (!needDetail || detail.trim() !== '') && !sending;
 
-  const submit = () => {
-    // TODO: API 24 - api.report(id, reason, detail) / 같은 거래는 한 번만 신고 가능
-    router.replace({ pathname: '/report/done', params: { id } });
+  const submit = async () => {
+    if (!reason || !id) return;
+    setSending(true);
+    try {
+      // 같은 거래는 한 번만 신고할 수 있어요 (두 번째는 서버 메시지)
+      await requestApi.report(id, reason, detail.trim() || undefined);
+      router.replace({ pathname: '/report/done', params: { id } });
+    } catch (e) {
+      Alert.alert('신고하지 못했어요', errorMessage(e));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (

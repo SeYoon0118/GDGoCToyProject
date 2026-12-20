@@ -9,6 +9,7 @@ import RequestStepLayout from '../../../components/request/RequestStepLayout';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
 import { campusLabel } from '../../../data/campus';
 import { MOCK_USER } from '../../../mocks/user';
+import { useAuth } from '../../../store/authStore';
 import { TimeOption, useRequestDraft } from '../../../store/RequestDraftContext';
 import { formatClock, formatDayClock } from '../../../utils/format';
 import { arriveAfter, calcDeadline, checkArriveTime } from '../../../utils/requestTime';
@@ -24,7 +25,8 @@ const TIME_CHIPS: { value: TimeOption; label: string; minutes?: number }[] = [
 export default function RequestWhereScreen() {
   const router = useRouter();
   const { draft, update } = useRequestDraft();
-  const campus = MOCK_USER.campus; // TODO: 가입 때 고른 캠퍼스 (홈에서 바꾼 캠퍼스와 맞출지 팀 확인)
+  const { user } = useAuth();
+  const campus = user?.campus ?? MOCK_USER.campus; // 가입 때 고른 캠퍼스
 
   const [placeOpen, setPlaceOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);

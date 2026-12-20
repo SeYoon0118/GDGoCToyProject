@@ -9,19 +9,24 @@ import { api } from '../api/endpoints';
 import { USE_MOCK } from '../api/config';
 import { ParsedDraft, toParsedDraft } from '../api/mappers';
 import { ParseRequestResponse } from '../api/types';
-import { BUILDINGS } from '../data/campus';
+import { ensureBuildings, getBuildingNames } from '../store/buildingStore';
 import { DraftField, RequestDraft } from '../store/RequestDraftContext';
 import { Campus } from '../types/request';
 import { checkArriveTime } from './requestTime';
 
 export async function parseRequestText(text: string, campus: Campus): Promise<ParsedDraft> {
-  const known = BUILDINGS[campus];
   try {
+    await ensureBuildings(campus).catch(() => {}); // 서버 건물 이름으로 맞추기
+    const known = getBuildingNames(campus);
     const res = USE_MOCK ? await mockParse(text, known) : await api.parseRequest(text, campus);
-    return toParsedDraft(res, known);
-  } catch {
+    const parsed = toParsedDraft(res, known);
+    console.log('[AI 자동 정리] 응답', JSON.stringify(res)); // 터미널에서 확인용
+    return parsed;
+  } catch (e) {
     // 서버·AI 오류, 400(입력 오류), 40초 시간 초과 → 직접 입력 안내
-    return { ok: false, missing: [], warnings: [] };
+    const reason = e instanceof Error ? e.message : String(e);
+    console.log('[AI 자동 정리] 실패', reason);
+    return { ok: false, reason, missing: [], warnings: [] };
   }
 }
 

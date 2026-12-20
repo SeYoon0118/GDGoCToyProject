@@ -9,7 +9,8 @@ import {
   View,
 } from 'react-native';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
-import { BUILDINGS, campusLabel } from '../../data/campus';
+import { campusLabel } from '../../data/campus';
+import { useBuildingNames } from '../../store/buildingStore';
 import { Campus } from '../../types/request';
 import Chip from '../common/Chip';
 import PrimaryButton from '../common/PrimaryButton';
@@ -35,7 +36,7 @@ export default function PlaceSheet({
   onDone,
   onClose,
 }: Props) {
-  const buildings = BUILDINGS[campus];
+  const buildings = useBuildingNames(campus);
 
   const [selected, setSelected] = useState<string | null>(null);
   const [customBuilding, setCustomBuilding] = useState('');

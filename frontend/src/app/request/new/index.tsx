@@ -7,13 +7,15 @@ import MenuTypeSelector from '../../../components/request/MenuTypeSelector';
 import RequestStepLayout from '../../../components/request/RequestStepLayout';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
 import { MOCK_USER } from '../../../mocks/user';
+import { useAuth } from '../../../store/authStore';
 import { useRequestDraft } from '../../../store/RequestDraftContext';
 
 // S-20a 요청 작성 ① 무엇을 (REQ-01, REQ-06) + AI 요청글 자동 정리 (AI-01)
 export default function RequestWhatScreen() {
   const router = useRouter();
   const { draft, update } = useRequestDraft();
-  const campus = MOCK_USER.campus; // TODO: where.tsx 와 같은 캠퍼스 값 쓰기
+  const { user } = useAuth();
+  const campus = user?.campus ?? MOCK_USER.campus; // 가입 때 고른 캠퍼스
   const ai = (k: (typeof draft.aiFilled)[number]) => draft.aiFilled.includes(k);
 
   // 필수: 종류·메뉴·구매처 (메모는 선택)

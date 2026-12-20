@@ -63,13 +63,22 @@ export function toDeliveryRequest(dto: RequestDto, roleHint?: Role): DeliveryReq
     status: STATUS_MAP[dto.status],
     isMine: role === 'REQUESTER',
     isMyDelivery: role === 'COURIER',
-    requesterNickname: dto.requesterNickname ?? '',
+    // 내 거래 목록은 상대 닉네임(counterpartNickname)만 줘요 → 내 역할 반대편 칸에 넣기
+    requesterNickname:
+      dto.requesterNickname ?? (role === 'COURIER' ? (dto.counterpartNickname ?? '') : ''),
     memo: dto.requestMemo ?? undefined,
-    courierNickname: dto.courierNickname ?? undefined,
+    courierNickname:
+      dto.courierNickname ?? (role === 'REQUESTER' ? (dto.counterpartNickname ?? undefined) : undefined),
     courierAccount: dto.courierAccountNumber ?? undefined,
     actualFoodPrice: dto.actualFoodPrice ?? undefined,
     arrivedAt: arrived ? (dto.deliveryRequestedAt ?? new Date().toISOString()) : undefined,
     foodSettled: dto.paymentStatus === 'COMPLETED',
+    cancelRequestedBy:
+      dto.cancellationStatus === 'REQUESTED' && dto.cancellationRequestedBy && role
+        ? dto.cancellationRequestedBy === role
+          ? 'me'
+          : 'other'
+        : undefined,
   };
 }
 
@@ -127,25 +136,29 @@ function categoryToMenuType(category: string | null): MenuType | null {
 
 export type ParsedDraft = {
   ok: boolean; // false 면 '직접 입력해 주세요' 안내
+  reason?: string; // 실패 원인 (터미널 로그·확인용)
   menuType?: MenuType;
   menu?: string;
   store?: string;
   building?: string; // 건물 목록에 있는 이름일 때만
   placeDetail?: string;
   arriveAt?: string;
+  buildingRaw?: string; // AI가 문장에서 읽은 건물 이름 (목록에 없을 때 안내용)
   missing: string[];
   warnings: string[];
 };
 
 export function toParsedDraft(res: ParseRequestResponse, knownBuildings: string[]): ParsedDraft {
-  if (res.status !== 'ok') return { ok: false, missing: res.missing ?? [], warnings: res.warnings ?? [] };
+  if (res.status !== 'ok')
+    return { ok: false, reason: `AI가 fallback 응답 (${res.status})`, missing: res.missing ?? [], warnings: res.warnings ?? [] };
 
   const isDrink = categoryToMenuType(res.category) === 'coffee';
   const menu = res.items
     .map((it) => {
+      // 민영님 안내 형식: "아이스 아메리카노(샷추가) 2잔"
+      const opts = it.options?.length ? `(${it.options.join(', ')})` : '';
       const qty = it.qty ? ` ${it.qty}${isDrink ? '잔' : '개'}` : '';
-      const opts = it.options?.length ? ` (${it.options.join(', ')})` : '';
-      return `${it.name}${qty}${opts}`;
+      return `${it.name}${opts}${qty}`;
     })
     .join(', ');
 
@@ -160,6 +173,7 @@ export function toParsedDraft(res: ParseRequestResponse, knownBuildings: string[
     building: building && knownBuildings.includes(building) ? building : undefined,
     placeDetail: res.place?.room ?? undefined,
     arriveAt: res.arrival_time ?? undefined,
+    buildingRaw: res.place?.building_raw ?? building ?? undefined,
     missing: res.missing ?? [],
     warnings: res.warnings ?? [],
   };
