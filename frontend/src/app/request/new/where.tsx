@@ -71,7 +71,10 @@ export default function RequestWhereScreen() {
       {/* 전달 장소: 누르면 S-21 시트 */}
       <View style={styles.section}>
         <Text style={styles.label}>전달 장소</Text>
-        <Pressable style={styles.field} onPress={() => setPlaceOpen(true)}>
+        <Pressable
+          style={[styles.field, draft.aiFilled.includes('building') && styles.fieldAi]}
+          onPress={() => setPlaceOpen(true)}
+        >
           <Text style={place ? styles.fieldText : styles.placeholder}>
             {place ?? '건물과 강의실을 골라 주세요'}
           </Text>
@@ -95,7 +98,13 @@ export default function RequestWhereScreen() {
 
       {/* 도착·마감 안내 박스 */}
       {draft.arriveAt && (
-        <View style={[styles.infoBox, timeError ? styles.infoBoxError : null]}>
+        <View
+          style={[
+            styles.infoBox,
+            draft.aiFilled.includes('arriveAt') && styles.fieldAi,
+            timeError ? styles.infoBoxError : null,
+          ]}
+        >
           <Text style={styles.infoTitle}>{formatDayClock(draft.arriveAt, Date.now())} 도착</Text>
           <Text style={[styles.infoText, timeError ? styles.errorText : null]}>
             {timeError ??
@@ -163,6 +172,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgGray,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.lg,
+  },
+  fieldAi: {
+    borderWidth: 1,
+    borderColor: colors.primary,
   },
   fieldText: {
     fontSize: fontSize.body + 1,

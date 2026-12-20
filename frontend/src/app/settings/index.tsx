@@ -8,6 +8,7 @@ import ConfirmModal from '../../components/common/ConfirmModal';
 import ScreenHeader from '../../components/common/ScreenHeader';
 import { colors, fontSize, spacing } from '../../constants/theme';
 import { MOCK_USER } from '../../mocks/user';
+import { maskAccount, useAccount } from '../../store/accountStore';
 import { authActions, useAuth } from '../../store/authStore';
 import { useRequests } from '../../store/requestStore';
 import { isInProgress } from '../../utils/tradeStatus';
@@ -51,6 +52,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const all = useRequests();
+  const account = useAccount();
   const [modal, setModal] = useState<ModalKind>(null);
   // TODO: 푸시 알림(추가 기능)이 생기면 저장·연동
   const [notifyOn, setNotifyOn] = useState(true);
@@ -69,6 +71,15 @@ export default function SettingsScreen() {
           <Row label="닉네임" value={nickname} onPress={() => router.push('/settings/nickname')} />
           <Row label="학교 이메일" value={email} />
           <Row label="비밀번호 변경" onPress={() => router.push('/settings/password')} />
+        </View>
+
+        <Section title="배달" />
+        <View style={styles.group}>
+          <Row
+            label="정산 계좌"
+            value={account ? maskAccount(account) : '등록 안 함'}
+            onPress={() => router.push('/settings/account')}
+          />
         </View>
 
         <Section title="알림" />

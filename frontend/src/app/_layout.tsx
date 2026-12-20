@@ -53,6 +53,7 @@ export default function RootLayout() {
         <Stack.Screen name="settings/index" />
         <Stack.Screen name="settings/nickname" />
         <Stack.Screen name="settings/password" />
+        <Stack.Screen name="settings/account" />
       </Stack.Protected>
     </Stack>
   );

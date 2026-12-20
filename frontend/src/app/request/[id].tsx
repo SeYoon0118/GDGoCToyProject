@@ -3,13 +3,14 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import ConfirmModal from '../../components/common/ConfirmModal';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
+import AcceptModal from '../../components/request/AcceptModal';
 import InfoRow from '../../components/request/InfoRow';
 import StatusBadge from '../../components/request/StatusBadge';
 import MenuThumb from '../../components/common/MenuThumb';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
+import { PayoutAccount, toAccountString } from '../../store/accountStore';
 import { requestActions, useRequest } from '../../store/requestStore';
 import { formatDayClock, formatDuration, formatWon } from '../../utils/format';
 
@@ -51,13 +52,12 @@ export default function RequestDetailScreen() {
       ? '수락 마감된 요청이에요'
       : '수락하기';
 
-  const handleAccept = () => {
+  const handleAccept = (account: PayoutAccount) => {
     setConfirmOpen(false);
-    // TODO: 백엔드 연결 후 POST /requests/{id}/accept 호출
+    // TODO: 백엔드 연결 후 api.accept(request.id, toAccountString(account)) 호출
     //  - 성공 → 아래처럼 이동
     //  - 이미 다른 사람이 수락함 → E-04 "이미 수락된 요청이에요" 토스트 후 홈으로
-    // TODO: 처음 배달을 수락하는 사람이면 계좌 입력 화면 먼저 (디자인 나오면 추가)
-    requestActions.accept(request.id);
+    requestActions.accept(request.id, toAccountString(account));
     router.replace({ pathname: '/trade/[id]', params: { id: request.id } });
   };
 
@@ -121,12 +121,10 @@ export default function RequestDetailScreen() {
         />
       </View>
 
-      {/* S-12 수락 확인 팝업 */}
-      <ConfirmModal
+      {/* S-12 수락 확인 팝업 + 계좌 입력 */}
+      <AcceptModal
         visible={confirmOpen}
-        title="이 요청을 수락할까요?"
         message={`수락하면 다른 사람은 수락할 수 없어요.\n${formatDayClock(request.arriveAt, now)}까지 ${place} 앞으로 전달해 주세요.`}
-        confirmLabel="수락하기"
         onConfirm={handleAccept}
         onCancel={() => setConfirmOpen(false)}
       />

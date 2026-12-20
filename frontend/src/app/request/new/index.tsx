@@ -2,15 +2,19 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import TextField from '../../../components/common/TextField';
+import AiParseBox from '../../../components/request/AiParseBox';
 import MenuTypeSelector from '../../../components/request/MenuTypeSelector';
 import RequestStepLayout from '../../../components/request/RequestStepLayout';
-import { colors, fontSize, spacing } from '../../../constants/theme';
+import { colors, fontSize, radius, spacing } from '../../../constants/theme';
+import { MOCK_USER } from '../../../mocks/user';
 import { useRequestDraft } from '../../../store/RequestDraftContext';
 
-// S-20a 요청 작성 ① 무엇을 (REQ-01, REQ-06)
+// S-20a 요청 작성 ① 무엇을 (REQ-01, REQ-06) + AI 요청글 자동 정리 (AI-01)
 export default function RequestWhatScreen() {
   const router = useRouter();
   const { draft, update } = useRequestDraft();
+  const campus = MOCK_USER.campus; // TODO: where.tsx 와 같은 캠퍼스 값 쓰기
+  const ai = (k: (typeof draft.aiFilled)[number]) => draft.aiFilled.includes(k);
 
   // 필수: 종류·메뉴·구매처 (메모는 선택)
   const canNext = !!draft.menuType && draft.menu.trim() !== '' && draft.store.trim() !== '';
@@ -23,9 +27,9 @@ export default function RequestWhatScreen() {
       buttonDisabled={!canNext}
       onPressButton={() => router.push('/request/new/where')}
     >
-      {/* TODO: AI-01 요청글 자동 정리 입력칸 자리 (유나님 디자인 나오면 여기에 추가) */}
+      <AiParseBox campus={campus} />
 
-      <View style={styles.section}>
+      <View style={[styles.section, ai('menuType') && styles.aiSection]}>
         <Text style={styles.label}>종류</Text>
         <MenuTypeSelector
           selected={draft.menuType}
@@ -37,6 +41,7 @@ export default function RequestWhatScreen() {
         label="메뉴"
         placeholder="예: 아이스 아메리카노 1잔"
         value={draft.menu}
+        highlight={ai('menu')}
         onChangeText={(menu) => update({ menu })}
       />
 
@@ -44,6 +49,7 @@ export default function RequestWhatScreen() {
         label="구매처"
         placeholder="예: 학생회관 카페"
         value={draft.store}
+        highlight={ai('store')}
         onChangeText={(store) => update({ store })}
       />
 
@@ -60,6 +66,13 @@ export default function RequestWhatScreen() {
 const styles = StyleSheet.create({
   section: {
     gap: spacing.sm,
+  },
+  aiSection: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: radius.lg,
+    padding: spacing.sm,
+    margin: -spacing.sm - 1,
   },
   label: {
     fontSize: fontSize.sub,

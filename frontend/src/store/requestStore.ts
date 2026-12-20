@@ -97,8 +97,8 @@ export const requestActions = {
   },
 
   // S-12 내가 배달자로 수락
-  accept(id: string) {
-    patch(id, { status: '수락', isMyDelivery: true, courierNickname: MOCK_USER.nickname });
+  accept(id: string, courierAccount: string) {
+    patch(id, { status: '수락', isMyDelivery: true, courierNickname: MOCK_USER.nickname, courierAccount });
   },
 
   // S-32 배달자 '픽업했어요' (실제 음식값 입력)
