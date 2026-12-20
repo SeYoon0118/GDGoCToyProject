@@ -3,6 +3,7 @@
 
 import { Campus } from '../types/request';
 import { request } from './client';
+import { AI_TIMEOUT_MS } from './config';
 import {
   AuthResponse,
   BalanceResponse,
@@ -155,7 +156,10 @@ export const api = {
     }),
 
   // ── 9. AI ──
-  /** 25. AI 요청글 분석 */
+  /** 25. AI 요청글 분석 (최대 30초 걸릴 수 있어서 시간 제한 40초) */
   parseRequest: (text: string, campus: Campus) =>
-    request<ParseRequestResponse>('POST', '/api/ai/parse-request', { body: { text, campus } }),
+    request<ParseRequestResponse>('POST', '/api/ai/parse-request', {
+      body: { text, campus },
+      timeoutMs: AI_TIMEOUT_MS,
+    }),
 };

@@ -20,7 +20,7 @@ export async function parseRequestText(text: string, campus: Campus): Promise<Pa
     const res = USE_MOCK ? await mockParse(text, known) : await api.parseRequest(text, campus);
     return toParsedDraft(res, known);
   } catch {
-    // 서버·AI 오류, 10초 시간 초과 → 직접 입력 안내
+    // 서버·AI 오류, 400(입력 오류), 40초 시간 초과 → 직접 입력 안내
     return { ok: false, missing: [], warnings: [] };
   }
 }

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
 import { useRequestDraft } from '../../store/RequestDraftContext';
@@ -26,6 +26,17 @@ export default function AiParseBox({ campus }: { campus: Campus }) {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Result>(null);
+  const [slow, setSlow] = useState(false);
+
+  // AI는 최대 30초까지 걸릴 수 있어서, 5초가 넘으면 기다려 달라고 안내
+  useEffect(() => {
+    if (!loading) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 5_000);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   const run = async () => {
     const t = text.trim();
@@ -88,7 +99,7 @@ export default function AiParseBox({ campus }: { campus: Campus }) {
         {loading ? (
           <>
             <ActivityIndicator size="small" color="#FFFFFF" />
-            <Text style={styles.buttonText}>정리하는 중…</Text>
+            <Text style={styles.buttonText}>{slow ? '조금만 기다려 주세요…' : '정리하는 중…'}</Text>
           </>
         ) : (
           <Text style={styles.buttonText}>자동으로 채우기</Text>

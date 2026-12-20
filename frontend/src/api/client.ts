@@ -24,6 +24,7 @@ type Options = {
   body?: unknown;
   query?: Record<string, string | number | undefined | null>;
   auth?: boolean; // 토큰 붙이기 (기본 true, 로그인·회원가입은 false)
+  timeoutMs?: number; // 이 요청만 시간 제한을 바꿀 때 (예: AI 분석은 오래 걸려요)
 };
 
 // 모든 API 호출이 거치는 함수
@@ -32,7 +33,7 @@ type Options = {
 // - { success, message, data } 에서 data 만 꺼내 돌려줘요
 // - 401(토큰 만료)이면 자동으로 로그아웃
 export async function request<T>(method: Method, path: string, options: Options = {}): Promise<T> {
-  const { body, query, auth = true } = options;
+  const { body, query, auth = true, timeoutMs = REQUEST_TIMEOUT_MS } = options;
 
   // 쿼리 문자열 (?campus=수정&buildingId=1)
   const qs = query
@@ -52,7 +53,7 @@ export async function request<T>(method: Method, path: string, options: Options 
 
   // 시간 초과 처리
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   let res: Response;
   try {
@@ -79,6 +80,11 @@ export async function request<T>(method: Method, path: string, options: Options 
   if (res.status === 401 && auth) {
     authActions.logout(); // 토큰 만료·잘못됨 → 로그인 화면으로
     throw new ApiError(json?.message ?? '로그인이 필요해요.', 401);
+  }
+
+  // { success, message, data } 로 감싸지 않고 그대로 온 응답 (예: 백엔드가 AI 응답을 그대로 넘겨줄 때)
+  if (res.ok && json && typeof json === 'object' && !('success' in json)) {
+    return json as unknown as T;
   }
 
   if (!res.ok || !json || json.success === false) {

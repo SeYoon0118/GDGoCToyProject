@@ -16,5 +16,8 @@ export const USE_MOCK = !API_BASE_URL || process.env.EXPO_PUBLIC_USE_MOCK === 't
 // 응답이 이 시간 안에 안 오면 실패 처리 (ms)
 export const REQUEST_TIMEOUT_MS = 10_000;
 
+// AI 요청글 분석은 최대 30초까지 걸릴 수 있어서 따로 길게 (민영님 안내: 백엔드는 35초 이상)
+export const AI_TIMEOUT_MS = 40_000;
+
 // 진행 화면에서 거래 상태를 다시 물어보는 간격 (명세: 5초)
 export const STATUS_POLL_MS = 5_000;
