@@ -36,6 +36,7 @@ export function toDraftPatch(p: ParsedDraft): { patch: Partial<RequestDraft>; fi
   const patch: Partial<RequestDraft> = {};
   if (p.menuType) patch.menuType = p.menuType;
   if (p.menu) patch.menu = p.menu;
+  if (p.memo) patch.memo = p.memo;
   if (p.store) patch.store = p.store;
   if (p.building) {
     patch.building = p.building;

@@ -59,6 +59,7 @@ export default function RequestWhatScreen() {
         label="메모 (선택)"
         placeholder="예: 샷 추가 없이, 얼음 많이"
         value={draft.memo}
+        highlight={ai('memo')}
         onChangeText={(memo) => update({ memo })}
       />
     </RequestStepLayout>

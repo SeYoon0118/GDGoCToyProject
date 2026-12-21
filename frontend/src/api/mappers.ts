@@ -139,6 +139,7 @@ export type ParsedDraft = {
   reason?: string; // 실패 원인 (터미널 로그·확인용)
   menuType?: MenuType;
   menu?: string;
+  memo?: string; // 옵션 (휘핑 많이 등)
   store?: string;
   building?: string; // 건물 목록에 있는 이름일 때만
   placeDetail?: string;
@@ -155,10 +156,9 @@ export function toParsedDraft(res: ParseRequestResponse, knownBuildings: string[
   const isDrink = categoryToMenuType(res.category) === 'coffee';
   const menu = res.items
     .map((it) => {
-      // 민영님 안내 형식: "아이스 아메리카노(샷추가) 2잔"
-      const opts = it.options?.length ? `(${it.options.join(', ')})` : '';
+      // 옵션(휘핑 많이, 샷 추가 등)은 메뉴가 아니라 메모 칸으로 보내요 (아래 memo)
       const qty = it.qty ? ` ${it.qty}${isDrink ? '잔' : '개'}` : '';
-      return `${it.name}${opts}${qty}`;
+      return `${it.name}${qty}`;
     })
     .join(', ');
 
@@ -168,6 +168,12 @@ export function toParsedDraft(res: ParseRequestResponse, knownBuildings: string[
     ok: true,
     menuType: categoryToMenuType(res.category) ?? undefined,
     menu: menu || undefined,
+    // 여러 메뉴면 "아메리카노: 샷 추가 / 라떼: 시럽 빼고", 하나면 옵션만
+    memo:
+      res.items
+        .filter((it) => it.options?.length)
+        .map((it) => (res.items.length > 1 ? `${it.name}: ${it.options.join(', ')}` : it.options.join(', ')))
+        .join(' / ') || undefined,
     store: res.store ?? undefined,
     // AI가 찾은 건물이 목록에 있을 때만 채우고, 아니면 사용자가 고르게 둠 (명세 134번)
     building: building && knownBuildings.includes(building) ? building : undefined,

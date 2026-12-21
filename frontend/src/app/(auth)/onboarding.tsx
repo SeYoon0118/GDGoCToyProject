@@ -1,9 +1,7 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   FlatList,
-  Image,
-  ImageSourcePropType,
   NativeScrollEvent,
   NativeSyntheticEvent,
   StyleSheet,
@@ -15,20 +13,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import PrimaryButton from '../../components/common/PrimaryButton';
 import TextButton from '../../components/common/TextButton';
-import { IMAGES } from '../../constants/images';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
-import { authActions } from '../../store/authStore';
+import { authActions,useAuth } from '../../store/authStore';
 
 // 온보딩 3장 (1장은 디자인 문구, 2·3장은 임시 문구 → 유나님 확인 필요)
-// 3장 일러스트는 아직 없어서 이모지 (TODO: 받으면 image 로 교체)
-const SLIDES: { image?: ImageSourcePropType; emoji?: string; title: string; desc: string }[] = [
+// TODO: 피그마 일러스트로 바꾸기
+const SLIDES = [
   {
-    image: IMAGES.door,
+    emoji: '🛍️',
     title: '오는 길에 부탁하고,\n가는 길에 도와주세요',
     desc: '연강이라 못 사러 가는 커피,\n공강인 학우가 강의실 앞까지 가져다 줘요.\n도와준 사람은 포인트를 받아요.',
   },
   {
-    image: IMAGES.coin,
+    emoji: '🪙',
     title: '가는 길에 들러 주고\n포인트를 모아요',
     desc: '내 동선에 맞는 요청을 골라 수락하세요.\n모은 포인트로 나도 부탁할 수 있어요.',
   },
@@ -45,6 +42,11 @@ export default function OnboardingScreen() {
   const { width } = useWindowDimensions();
   const [page, setPage] = useState(0);
   const listRef = useRef<FlatList>(null);
+  // 화면이 처음 열릴 때 이미 온보딩을 봤으면 로그인으로
+  // (처음 값만 기억: 시작하기를 누른 순간 로그인으로 튀지 않게)
+  const { onboarded } = useAuth();
+  const [alreadySeen] = useState(onboarded);
+  if (alreadySeen) return <Redirect href="/login" />;
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     setPage(Math.round(e.nativeEvent.contentOffset.x / width));
@@ -55,7 +57,6 @@ export default function OnboardingScreen() {
     router.replace(href);
     authActions.completeOnboarding();
   };
-
   const isLast = page === SLIDES.length - 1;
 
   // 다음 장으로 넘기기
@@ -79,15 +80,7 @@ export default function OnboardingScreen() {
         renderItem={({ item }) => (
           <View style={[styles.slide, { width }]}>
             <View style={styles.illust}>
-              {item.image ? (
-                <Image
-                  source={item.image}
-                  style={item.image === IMAGES.door ? styles.illustFull : styles.illustImage}
-                  resizeMode={item.image === IMAGES.door ? 'cover' : 'contain'}
-                />
-              ) : (
-                <Text style={styles.illustEmoji}>{item.emoji}</Text>
-              )}
+              <Text style={styles.illustEmoji}>{item.emoji}</Text>
             </View>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.desc}>{item.desc}</Text>
@@ -103,7 +96,7 @@ export default function OnboardingScreen() {
       </View>
 
       <View style={styles.bottom}>
-        <PrimaryButton
+      <PrimaryButton
           label={isLast ? '시작하기' : '다음'}
           onPress={isLast ? () => goTo('/signup/email') : next}
         />
@@ -129,16 +122,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden', // 이미지를 둥근 모서리에 맞춰 자르기
     marginBottom: spacing.md,
-  },
-  illustFull: {
-    width: '100%',
-    height: '100%',
-  },
-  illustImage: {
-    width: '62%',
-    height: '62%',
   },
   illustEmoji: {
     fontSize: 96,
