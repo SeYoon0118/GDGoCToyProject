@@ -48,6 +48,12 @@ export default function RootLayout() {
         <Stack.Screen name="trade/[id]" />
         <Stack.Screen name="history" />
         <Stack.Screen name="points" />
+        <Stack.Screen name="report/[id]" />
+        <Stack.Screen name="report/done" />
+        <Stack.Screen name="settings/index" />
+        <Stack.Screen name="settings/nickname" />
+        <Stack.Screen name="settings/password" />
+        <Stack.Screen name="settings/account" />
       </Stack.Protected>
     </Stack>
   );

@@ -35,4 +35,5 @@ export type DeliveryRequest = {
   arrivedAt?: string; // '도착했어요' 누른 시각 (상태가 아니라 알림)
   foodSettled?: boolean; // 음식값 정산 완료 (배달자가 '입금 받았어요' 누름)
   cancelReason?: string;
+  cancelRequestedBy?: 'me' | 'other'; // 수락 후 취소 요청을 누가 보냈는지 (없으면 요청 없음)
 };

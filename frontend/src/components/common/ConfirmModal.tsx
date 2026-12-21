@@ -9,6 +9,7 @@ type Props = {
   confirmLabel: string;
   cancelLabel?: string;
   hideCancel?: boolean; // 안내만 하는 팝업이면 '확인' 버튼 하나만
+  dismissable?: boolean; // false면 바깥을 눌러도 안 닫힘 (꼭 답해야 하는 팝업)
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -21,12 +22,18 @@ export default function ConfirmModal({
   confirmLabel,
   cancelLabel = '취소',
   hideCancel = false,
+  dismissable = true,
   onConfirm,
   onCancel,
 }: Props) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <Pressable style={styles.backdrop} onPress={onCancel}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={dismissable ? onCancel : () => {}}
+    >
+      <Pressable style={styles.backdrop} onPress={dismissable ? onCancel : undefined}>
         <Pressable style={styles.box} onPress={() => {}}>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>

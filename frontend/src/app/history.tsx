@@ -1,5 +1,7 @@
-import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+
+import { requestApi } from '../api/requests';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,6 +23,12 @@ const byArriveDesc = (a: DeliveryRequest, b: DeliveryRequest) =>
 export default function HistoryScreen() {
   const router = useRouter();
   const all = useRequests();
+  // 서버 모드: 화면에 들어올 때마다 내 거래 새로 받기
+  useFocusEffect(
+    useCallback(() => {
+      requestApi.loadMyTrades('HISTORY').catch(() => {});
+    }, []),
+  );
   const [tab, setTab] = useState<Tab>('request');
   const now = Date.now();
 

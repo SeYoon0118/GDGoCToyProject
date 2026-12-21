@@ -1,16 +1,21 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { errorMessage } from '../../api/auth';
+import { requestApi } from '../../api/requests';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import ConfirmModal from '../../components/common/ConfirmModal';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import ScreenHeader from '../../components/common/ScreenHeader';
+import AcceptModal from '../../components/request/AcceptModal';
 import InfoRow from '../../components/request/InfoRow';
 import StatusBadge from '../../components/request/StatusBadge';
 import MenuThumb from '../../components/common/MenuThumb';
 import { colors, fontSize, radius, spacing } from '../../constants/theme';
-import { requestActions, useRequest } from '../../store/requestStore';
+import { PayoutAccount, toAccountString } from '../../store/accountStore';
+import { useRequest } from '../../store/requestStore';
 import { formatDayClock, formatDuration, formatWon } from '../../utils/format';
 
 // S-11 요청 상세 (HOME-03) + S-12 수락 확인 팝업 (MATCH-01)
@@ -21,6 +26,20 @@ export default function RequestDetailScreen() {
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [accepting, setAccepting] = useState(false);
+  const [acceptError, setAcceptError] = useState<string | null>(null);
+
+  // 서버 모드: 들어올 때 최신 상세 받기 (목데이터 모드는 바로 끝)
+  useEffect(() => {
+    if (!id) return;
+    requestApi
+      .loadDetail(id)
+      .then(() => setLoadError(null))
+      .catch((e) => setLoadError(errorMessage(e)))
+      .finally(() => setLoading(false));
+  }, [id]);
 
   // 1분마다 "수락 마감까지 N분" 갱신
   useEffect(() => {
@@ -34,7 +53,9 @@ export default function RequestDetailScreen() {
       <SafeAreaView style={styles.safe}>
         <ScreenHeader title="요청 상세" />
         <View style={styles.center}>
-          <Text style={styles.emptyText}>요청을 찾을 수 없어요</Text>
+          <Text style={styles.emptyText}>
+            {loading ? '불러오는 중…' : (loadError ?? '요청을 찾을 수 없어요')}
+          </Text>
         </View>
       </SafeAreaView>
     );
@@ -42,23 +63,31 @@ export default function RequestDetailScreen() {
 
   const remaining = formatDuration(request.deadlineAt, now);
   const closed = remaining === null; // 수락 마감 지남
-  const canAccept = !request.isMine && request.status === '요청됨' && !closed;
+  const canAccept = !request.isMine && request.status === '요청됨' && !closed && !accepting;
 
   // 버튼 문구: 수락 못 하는 이유를 버튼에 바로 보여 줌
   const buttonLabel = request.isMine
     ? '내 요청은 수락할 수 없어요'
-    : closed
-      ? '수락 마감된 요청이에요'
-      : '수락하기';
+    : request.status !== '요청됨'
+      ? '이미 수락된 요청이에요'
+      : closed
+        ? '수락 마감된 요청이에요'
+        : accepting
+          ? '수락하는 중…'
+          : '수락하기';
 
-  const handleAccept = () => {
+  const handleAccept = async (account: PayoutAccount) => {
     setConfirmOpen(false);
-    // TODO: 백엔드 연결 후 POST /requests/{id}/accept 호출
-    //  - 성공 → 아래처럼 이동
-    //  - 이미 다른 사람이 수락함 → E-04 "이미 수락된 요청이에요" 토스트 후 홈으로
-    // TODO: 처음 배달을 수락하는 사람이면 계좌 입력 화면 먼저 (디자인 나오면 추가)
-    requestActions.accept(request.id);
-    router.replace({ pathname: '/trade/[id]', params: { id: request.id } });
+    setAccepting(true);
+    try {
+      await requestApi.accept(request.id, toAccountString(account));
+      router.replace({ pathname: '/trade/[id]', params: { id: request.id } });
+    } catch (e) {
+      // E-04 이미 다른 사람이 수락함, 마감 지남 등 → 서버 메시지 그대로
+      setAcceptError(errorMessage(e));
+    } finally {
+      setAccepting(false);
+    }
   };
 
   const place = `${request.building} ${request.place}`;
@@ -121,14 +150,25 @@ export default function RequestDetailScreen() {
         />
       </View>
 
-      {/* S-12 수락 확인 팝업 */}
-      <ConfirmModal
+      {/* S-12 수락 확인 팝업 + 계좌 입력 */}
+      <AcceptModal
         visible={confirmOpen}
-        title="이 요청을 수락할까요?"
         message={`수락하면 다른 사람은 수락할 수 없어요.\n${formatDayClock(request.arriveAt, now)}까지 ${place} 앞으로 전달해 주세요.`}
-        confirmLabel="수락하기"
         onConfirm={handleAccept}
         onCancel={() => setConfirmOpen(false)}
+      />
+      {/* 수락 실패 (E-04 등) */}
+      <ConfirmModal
+        visible={!!acceptError}
+        title="수락하지 못했어요"
+        message={acceptError ?? ''}
+        confirmLabel="홈으로"
+        cancelLabel="닫기"
+        onConfirm={() => {
+          setAcceptError(null);
+          router.back();
+        }}
+        onCancel={() => setAcceptError(null)}
       />
     </SafeAreaView>
   );

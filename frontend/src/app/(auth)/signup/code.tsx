@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { authApi, errorMessage } from '../../../api/auth';
 import AuthLayout from '../../../components/auth/AuthLayout';
 import CodeInput from '../../../components/auth/CodeInput';
 import { colors, fontSize } from '../../../constants/theme';
@@ -17,7 +18,8 @@ export default function SignupCodeScreen() {
   const { email } = useLocalSearchParams<{ email: string }>();
   const [code, setCode] = useState('');
   const [left, setLeft] = useState(LIMIT_SEC);
-  const [wrong, setWrong] = useState(false);
+  const [wrong, setWrong] = useState<string | null>(null); // 오류 문구
+  const [loading, setLoading] = useState(false);
 
   // 1초마다 남은 시간 줄이기
   useEffect(() => {
@@ -28,20 +30,28 @@ export default function SignupCodeScreen() {
 
   const expired = left <= 0;
 
-  const resend = () => {
-    // TODO: API - 인증코드 다시 보내기 (재발송 횟수 제한)
+  const resend = async () => {
     setCode('');
-    setWrong(false);
-    setLeft(LIMIT_SEC);
+    setWrong(null);
+    try {
+      await authApi.sendCode(email ?? '');
+      setLeft(LIMIT_SEC);
+    } catch (e) {
+      setWrong(errorMessage(e));
+    }
   };
 
-  const verify = () => {
-    // TODO: API - 코드 확인. 지금은 테스트용으로 000000만 '틀림'으로 처리
-    if (code === '000000') {
-      setWrong(true);
-      return;
+  // 목데이터 모드에서는 000000만 '틀림'으로 처리
+  const verify = async () => {
+    setLoading(true);
+    try {
+      const verificationToken = await authApi.verifyCode(email ?? '', code);
+      router.push({ pathname: '/signup/profile', params: { email, verificationToken } });
+    } catch (e) {
+      setWrong(errorMessage(e, '인증코드가 맞지 않아요'));
+    } finally {
+      setLoading(false);
     }
-    router.push({ pathname: '/signup/profile', params: { email } });
   };
 
   return (
@@ -51,22 +61,22 @@ export default function SignupCodeScreen() {
       title={'메일로 받은 인증코드\n6자리를 입력해 주세요'}
       description={email}
       buttonLabel="확인"
-      buttonDisabled={code.length < 6 || expired}
+      buttonDisabled={code.length < 6 || expired || loading}
       onPressButton={verify}
     >
       <CodeInput
         value={code}
         onChange={(c) => {
           setCode(c);
-          setWrong(false);
+          setWrong(null);
         }}
-        error={wrong}
+        error={!!wrong}
       />
 
       <View style={styles.row}>
         <Text style={[styles.timer, (expired || wrong) && styles.error]}>
           {wrong
-            ? '인증코드가 맞지 않아요'
+            ? wrong
             : expired
               ? '시간이 지났어요. 코드를 다시 받아 주세요'
               : `남은 시간 ${mmss(left)}`}

@@ -29,7 +29,7 @@ export default function MenuTypeSelector({ selected, onSelect }: Props) {
             style={[styles.card, active && styles.cardActive]}
           >
             <View style={[styles.iconBox, active && styles.iconBoxActive]}>
-              <MenuThumb type={opt.value} size={34} />
+              <MenuThumb type={opt.value} size={52} />
             </View>
             <Text style={[styles.label, active && styles.labelActive]}>{opt.label}</Text>
           </Pressable>
@@ -59,16 +59,12 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   iconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.chip,
+    width: 56,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconBoxActive: {
-    backgroundColor: '#FFFFFF',
-  },
+  iconBoxActive: {},
   emoji: {
     fontSize: 24,
   },

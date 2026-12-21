@@ -1,7 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+
+import { errorMessage } from '../../api/auth';
+import { requestApi } from '../../api/requests';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ConfirmModal from '../../components/common/ConfirmModal';
@@ -12,7 +15,8 @@ import CampusSheet from '../../components/home/CampusSheet';
 import PromoBanner from '../../components/home/PromoBanner';
 import RequestCard from '../../components/home/RequestCard';
 import { colors, fontSize, spacing } from '../../constants/theme';
-import { BUILDINGS, campusLabel } from '../../data/campus';
+import { campusLabel } from '../../data/campus';
+import { useBuildingNames } from '../../store/buildingStore';
 import { useAuth } from '../../store/authStore';
 import { useRequests } from '../../store/requestStore';
 import { Campus } from '../../types/request';
@@ -36,6 +40,9 @@ export default function HomeScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [unpaidOpen, setUnpaidOpen] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const buildingNames = useBuildingNames(campus);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // 1분마다 현재 시각 갱신 → "마감 12분 전"이 저절로 줄어듦
   useEffect(() => {
@@ -43,8 +50,34 @@ export default function HomeScreen() {
     return () => clearInterval(timer);
   }, []);
 
+  // 서버 모드: 홈에 들어올 때마다, 캠퍼스를 바꿀 때마다, 아래로 당기면 목록 새로 받기
+  const load = useCallback(async () => {
+    try {
+      await Promise.all([
+        requestApi.loadHome(campus),
+        requestApi.loadPoints(),
+        requestApi.loadMyTrades('ACTIVE'), // 정산 안 끝난 내 요청 확인용
+      ]);
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(errorMessage(e));
+    }
+  }, [campus]);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await load();
+    setNow(Date.now());
+    setRefreshing(false);
+  };
+
   // 선택한 캠퍼스의 '요청됨' 요청만 (수락·취소되면 자동으로 빠짐)
-  // TODO: 백엔드 연결 후 API 응답 사용
   const allRequests = useRequests();
   const campusRequests = useMemo(
     () => allRequests.filter((r) => r.campus === campus && r.status === '요청됨'),
@@ -80,7 +113,7 @@ export default function HomeScreen() {
       {/* 흰 배경 상단 영역 */}
       <CampusHeader label={campusLabel(campus)} onPressCampus={() => setSheetOpen(true)} />
       <View>
-        <BuildingChips buildings={BUILDINGS[campus]} selected={building} onSelect={setBuilding} />
+        <BuildingChips buildings={buildingNames} selected={building} onSelect={setBuilding} />
       </View>
 
       {/* 회색 배경 목록 영역 */}
@@ -89,6 +122,7 @@ export default function HomeScreen() {
         contentContainerStyle={styles.listContent}
         data={list}
         keyExtractor={(item) => item.id}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         ListHeaderComponent={
           <>
             <PromoBanner campusLabel={campusLabel(campus)} count={campusRequests.length} />
@@ -113,7 +147,9 @@ export default function HomeScreen() {
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListEmptyComponent={
           // E-01 요청 없음 (임시 문구, 디자인 나오면 교체)
-          <Text style={styles.empty}>지금 수락할 수 있는 요청이 없어요</Text>
+          <Text style={styles.empty}>
+            {loadError ? `${loadError}\n아래로 당겨서 다시 불러올 수 있어요.` : '지금 수락할 수 있는 요청이 없어요'}
+          </Text>
         }
       />
 

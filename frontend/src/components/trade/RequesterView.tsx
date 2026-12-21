@@ -58,7 +58,15 @@ export default function RequesterView({ request: r }: { request: DeliveryRequest
     r.status === '요청됨'
       ? [{ label: '누군가 수락', onPress: () => requestActions.simulateAccept(r.id) }]
       : r.status === '수락'
-        ? [{ label: '픽업 (+100원)', onPress: () => requestActions.pickup(r.id, r.estimatedFoodPrice + 100) }]
+        ? r.cancelRequestedBy === 'me'
+          ? [
+              { label: '상대가 취소 동의', onPress: () => requestActions.simulateCancelAnswer(r.id, true) },
+              { label: '상대가 거절', onPress: () => requestActions.simulateCancelAnswer(r.id, false) },
+            ]
+          : [
+              { label: '픽업 (+100원)', onPress: () => requestActions.pickup(r.id, r.estimatedFoodPrice + 100) },
+              { label: '상대가 취소 요청', onPress: () => requestActions.simulateCancelRequest(r.id) },
+            ]
         : r.status === '픽업 중' && !arrived
           ? [{ label: '도착 알림', onPress: () => requestActions.arrive(r.id) }]
           : [];
@@ -73,10 +81,14 @@ export default function RequesterView({ request: r }: { request: DeliveryRequest
         {!arrived && <Text style={styles.note}>{courier} 님이 도착하면 누를 수 있어요</Text>}
         <PrimaryButton label="받았어요" disabled={!arrived} onPress={() => setModal('receive')} />
         {/* 정책: 픽업 전에는 상대 동의 후 취소, 픽업 후에는 취소 불가 */}
-        <TextButton
-          label="취소 요청하기"
-          onPress={() => setModal(r.status === '수락' ? 'cancelRequest' : 'noCancel')}
-        />
+        {r.cancelRequestedBy === 'me' ? (
+          <Text style={styles.waiting}>취소 요청을 보냈어요. {courier} 님이 동의하면 취소돼요.</Text>
+        ) : (
+          <TextButton
+            label="취소 요청하기"
+            onPress={() => setModal(r.status === '수락' ? 'cancelRequest' : 'noCancel')}
+          />
+        )}
       </>
     );
   } else {
@@ -128,14 +140,13 @@ export default function RequesterView({ request: r }: { request: DeliveryRequest
       <ConfirmModal
         visible={modal === 'cancelRequest'}
         title="취소를 요청할까요?"
-        message={`${courier} 님이 동의하면 취소되고, 맡겨둔 ${r.reward}P는 돌아와요.`}
+        message={'상대가 동의하면 거래가 취소되고\n맡겨둔 포인트가 돌아와요.\n이미 음식을 샀다면 음식값은\n서로 이야기해 주세요.'}
         confirmLabel="취소 요청"
         cancelLabel="닫기"
         onConfirm={() => {
           setModal(null);
-          // TODO: API - 취소 요청 보내기 → 상대가 S-33b에서 동의하면 취소됨
-          //       지금은 테스트를 위해 바로 취소 처리
-          requestActions.cancel(r.id, '취소 요청에 배달자가 동의');
+          // TODO: API 19 - POST /cancellation
+          requestActions.requestCancel(r.id);
         }}
         onCancel={() => setModal(null)}
       />
@@ -145,10 +156,25 @@ export default function RequesterView({ request: r }: { request: DeliveryRequest
         visible={modal === 'noCancel'}
         title="지금은 취소할 수 없어요"
         message={`${courier} 님이 이미 음식을 샀어요.\n문제가 있다면 신고해 주세요.`}
-        confirmLabel="확인"
-        hideCancel
-        onConfirm={() => setModal(null)} // TODO: S-34 신고 화면 생기면 '신고하기' 버튼 추가
+        confirmLabel="신고하기"
+        cancelLabel="닫기"
+        onConfirm={() => {
+          setModal(null);
+          router.push({ pathname: '/report/[id]', params: { id: r.id } });
+        }}
         onCancel={() => setModal(null)}
+      />
+
+      {/* S-33b 상대(배달자)가 취소를 요청함 → 꼭 답해야 하는 팝업 */}
+      <ConfirmModal
+        visible={r.status === '수락' && r.cancelRequestedBy === 'other'}
+        title={`${courier} 님이\n취소를 요청했어요`}
+        message={'동의하면 거래가 취소되고\n맡겨둔 포인트가 돌아와요.\n이미 음식을 샀다면 음식값은\n서로 이야기해 주세요.'}
+        confirmLabel="동의"
+        cancelLabel="거절"
+        dismissable={false}
+        onConfirm={() => requestActions.answerCancel(r.id, true)} // TODO: API 20 agree=true
+        onCancel={() => requestActions.answerCancel(r.id, false)} // TODO: API 20 agree=false
       />
 
       {/* 받았어요 → 송금 확인 */}
@@ -175,6 +201,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.caption,
     color: colors.textMuted,
     marginBottom: 4,
+  },
+  waiting: {
+    textAlign: 'center',
+    fontSize: fontSize.sub,
+    color: colors.primary,
+    paddingVertical: 12,
   },
   info: {
     fontSize: fontSize.sub + 1,

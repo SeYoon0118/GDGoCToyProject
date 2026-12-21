@@ -9,6 +9,7 @@ import RequestStepLayout from '../../../components/request/RequestStepLayout';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
 import { campusLabel } from '../../../data/campus';
 import { MOCK_USER } from '../../../mocks/user';
+import { useAuth } from '../../../store/authStore';
 import { TimeOption, useRequestDraft } from '../../../store/RequestDraftContext';
 import { formatClock, formatDayClock } from '../../../utils/format';
 import { arriveAfter, calcDeadline, checkArriveTime } from '../../../utils/requestTime';
@@ -24,7 +25,8 @@ const TIME_CHIPS: { value: TimeOption; label: string; minutes?: number }[] = [
 export default function RequestWhereScreen() {
   const router = useRouter();
   const { draft, update } = useRequestDraft();
-  const campus = MOCK_USER.campus; // TODO: 가입 때 고른 캠퍼스 (홈에서 바꾼 캠퍼스와 맞출지 팀 확인)
+  const { user } = useAuth();
+  const campus = user?.campus ?? MOCK_USER.campus; // 가입 때 고른 캠퍼스
 
   const [placeOpen, setPlaceOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -71,7 +73,10 @@ export default function RequestWhereScreen() {
       {/* 전달 장소: 누르면 S-21 시트 */}
       <View style={styles.section}>
         <Text style={styles.label}>전달 장소</Text>
-        <Pressable style={styles.field} onPress={() => setPlaceOpen(true)}>
+        <Pressable
+          style={[styles.field, draft.aiFilled.includes('building') && styles.fieldAi]}
+          onPress={() => setPlaceOpen(true)}
+        >
           <Text style={place ? styles.fieldText : styles.placeholder}>
             {place ?? '건물과 강의실을 골라 주세요'}
           </Text>
@@ -95,7 +100,13 @@ export default function RequestWhereScreen() {
 
       {/* 도착·마감 안내 박스 */}
       {draft.arriveAt && (
-        <View style={[styles.infoBox, timeError ? styles.infoBoxError : null]}>
+        <View
+          style={[
+            styles.infoBox,
+            draft.aiFilled.includes('arriveAt') && styles.fieldAi,
+            timeError ? styles.infoBoxError : null,
+          ]}
+        >
           <Text style={styles.infoTitle}>{formatDayClock(draft.arriveAt, Date.now())} 도착</Text>
           <Text style={[styles.infoText, timeError ? styles.errorText : null]}>
             {timeError ??
@@ -163,6 +174,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgGray,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.lg,
+  },
+  fieldAi: {
+    borderWidth: 1,
+    borderColor: colors.primary,
   },
   fieldText: {
     fontSize: fontSize.body + 1,

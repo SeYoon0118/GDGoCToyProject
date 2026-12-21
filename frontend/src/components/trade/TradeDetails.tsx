@@ -22,7 +22,7 @@ function Row({ label, value }: { label: string; value: string }) {
 
 // "거래 정보 자세히 보기" 펼치기 (S-31c)
 export default function TradeDetails({ request, showAccount }: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true); // 처음부터 펼친 상태
   const [copied, setCopied] = useState(false);
   const now = Date.now();
 

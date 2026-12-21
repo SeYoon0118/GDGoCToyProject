@@ -2,19 +2,20 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { authApi, errorMessage } from '../../../api/auth';
 import AuthLayout from '../../../components/auth/AuthLayout';
 import TextField from '../../../components/common/TextField';
 import { colors, fontSize, radius, spacing } from '../../../constants/theme';
 import { CAMPUS_OPTIONS } from '../../../data/campus';
-import { authActions } from '../../../store/authStore';
 import { Campus } from '../../../types/request';
+import { isValidNickname, isValidPassword, NICKNAME_RULE } from '../../../utils/validation';
 
-// 영문 + 숫자 섞어서 8자 이상
-const isValidPassword = (pw: string) => pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw);
 
 // S-07 회원가입 · 비밀번호·닉네임·캠퍼스 (AUTH-03, AUTH-06)
 export default function SignupProfileScreen() {
-  const { email } = useLocalSearchParams<{ email: string }>();
+  const { email, verificationToken } = useLocalSearchParams<{ email: string; verificationToken: string }>();
+  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [nickname, setNickname] = useState('');
@@ -24,22 +25,37 @@ export default function SignupProfileScreen() {
   const confirmError = confirm !== '' && confirm !== password ? '비밀번호가 서로 달라요' : null;
 
   const nick = nickname.trim();
-  // TODO: API - 닉네임 중복 확인
-  const nickError = nick !== '' && (nick.length < 2 || nick.length > 10) ? '닉네임은 2~10자로 정해 주세요' : null;
-  const nickOk = nick.length >= 2 && !nickError;
+  // 중복 닉네임은 가입 버튼을 누르면 서버가 알려 줘요 (serverError)
+  const nickError =
+    nick !== '' && !isValidNickname(nick) ? `닉네임은 ${NICKNAME_RULE}만 쓸 수 있어요` : serverError;
+  const nickOk = isValidNickname(nick);
 
-  const canSubmit = isValidPassword(password) && confirm === password && nickOk;
+  const canSubmit = isValidPassword(password) && confirm === password && nickOk && !loading;
 
   return (
     <AuthLayout
       headerTitle="회원가입"
       stepLabel="3 / 3"
       title={'비밀번호와 닉네임을\n정해 주세요'}
-      buttonLabel="가입 완료"
+      buttonLabel={loading ? '가입하는 중…' : '가입 완료'}
       buttonDisabled={!canSubmit}
-      onPressButton={() => {
-        // TODO: API - 회원가입 (가입 축하 포인트 3,000P 지급)
-        authActions.signup({ email: email ?? '', nickname: nick, campus }); // 가입되면 자동으로 홈으로
+      onPressButton={async () => {
+        setLoading(true);
+        setServerError(null);
+        try {
+          // 가입 축하 3,000P는 서버가 지급. 가입되면 자동으로 홈으로
+          await authApi.signup({
+            email: email ?? '',
+            password,
+            nickname: nick,
+            campus,
+            verificationToken: verificationToken ?? '',
+          });
+        } catch (e) {
+          setServerError(errorMessage(e));
+        } finally {
+          setLoading(false);
+        }
       }}
     >
       <TextField
@@ -65,9 +81,12 @@ export default function SignupProfileScreen() {
         label="닉네임"
         placeholder="예: 오는길에유나"
         value={nickname}
-        onChangeText={setNickname}
+        onChangeText={(t) => {
+          setNickname(t);
+          setServerError(null);
+        }}
         maxLength={10}
-        helper={nickOk ? '사용할 수 있는 닉네임이에요' : '2~10자'}
+        helper={nickOk ? '규칙에 맞는 닉네임이에요' : NICKNAME_RULE}
         error={nickError}
       />
 

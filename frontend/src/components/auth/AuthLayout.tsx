@@ -7,6 +7,7 @@ import ScreenHeader from '../common/ScreenHeader';
 
 type Props = {
   headerTitle?: string; // 없으면 헤더 없음 (로그인 화면)
+  onBack?: () => void; // 헤더 뒤로가기 동작 (없으면 이전 화면)
   stepLabel?: string; // "1 / 3"
   title: string;
   description?: string;
@@ -21,6 +22,7 @@ type Props = {
 // 로그인·회원가입 화면 공통 틀
 export default function AuthLayout({
   headerTitle,
+  onBack,
   stepLabel,
   title,
   description,
@@ -37,7 +39,7 @@ export default function AuthLayout({
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {headerTitle ? <ScreenHeader title={headerTitle} /> : null}
+        {headerTitle ? <ScreenHeader title={headerTitle} onBack={onBack} /> : null}
 
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.titleBox}>
