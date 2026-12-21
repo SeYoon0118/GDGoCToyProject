@@ -1,0 +1,741 @@
+{
+  "info": {
+    "name": "오는길에 API 25개",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "테스트용 이메일/계정 정보를 직접 설정. 배달원은 별도 계정 가입 후 accessToken을 courierToken 변수로 저장. 취소/완료는 별도 거래에서 시험. 전체 요청을 한 번에 순차 실행하지 마세요."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "courierToken",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "student@sungshin.ac.kr"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "nickname",
+      "value": "testuser"
+    },
+    {
+      "key": "verificationCode",
+      "value": ""
+    },
+    {
+      "key": "verificationToken",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "buildingId",
+      "value": "1"
+    },
+    {
+      "key": "arrivalAt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 이메일 발송",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/email/send",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 인증번호 확인",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/email/verify",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"verificationCode\": \"{{verificationCode}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) pm.collectionVariables.set('verificationToken', pm.response.json().data.verificationToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 회원가입",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/signup",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"nickname\": \"{{nickname}}\",\n  \"defaultCampus\": \"수정\",\n  \"verificationToken\": \"{{verificationToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('accessToken', pm.response.json().data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 로그인",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().data.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 내 정보",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/me",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 닉네임 변경",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/me/nickname",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"새닉네임\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 캠퍼스 변경",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/me/campus",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"defaultCampus\": \"수정\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "08 비밀번호 변경 (토큰 무효화)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/users/me/password",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"CHANGE_ME_NEW\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "09 건물 목록",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/campuses/수정/buildings",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200 && pm.response.json().data.buildings.length) pm.collectionVariables.set('buildingId',pm.response.json().data.buildings[0].buildingId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 요청 목록",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests?campus=수정",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{courierToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 상세",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 요청 등록",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestTitle\": \"아메리카노 부탁해요\",\n  \"menuCategory\": \"COFFEE\",\n  \"menuName\": \"아이스 아메리카노\",\n  \"storeName\": \"메가커피\",\n  \"requestMemo\": null,\n  \"foodPrice\": 5000,\n  \"deliveryCampus\": \"수정\",\n  \"deliveryBuildingId\": {{buildingId}},\n  \"deliveryDetail\": \"301호\",\n  \"desiredArrivalAt\": \"{{arrivalAt}}\",\n  \"rewardPoints\": 500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('arrivalAt', new Date(Date.now()+60*60*1000).toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('requestId',pm.response.json().data.requestId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 수락 (배달원)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/accept",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{courierToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courierAccountNumber\": \"테스트 123-456\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "14 픽업 완료 (배달원)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/pickup",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{courierToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"actualFoodPrice\": 5200\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "15 도착 알림 (배달원)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/arrival",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{courierToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 상태 조회",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/status",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "17 수령 확인 (요청자)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/receipt",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "18 입금 확인 (배달원)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/food-payment/confirm",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{courierToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "19 취소 요청",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/cancellation",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"일정 변경\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "20 취소 동의 (배달원)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/cancellation",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{courierToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agree\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "21 내 거래",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/requests/my?view=ACTIVE&page=0&size=20",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "22 포인트 잔액",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/points/balance",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "23 포인트 내역",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/points/history?page=0&size=20",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "24 신고",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/reports",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": {{requestId}},\n  \"reason\": \"NO_SHOW\",\n  \"detail\": \"음식을 받지 못했습니다.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "25 AI 분석",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/ai/parse-request",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"수정관 앞으로 메가 아아 두 잔\",\n  \"campus\": \"수정\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "서버 health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ]
+}
